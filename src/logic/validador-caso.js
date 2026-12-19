@@ -1,56 +1,5 @@
 import { criarSessaoSql } from './sql-core.js'
-
-function serializarLinha(linha) {
-  return JSON.stringify(linha)
-}
-
-function compararResultados(obtido, esperado) {
-  if (!esperado || !Array.isArray(esperado.colunas) || !Array.isArray(esperado.linhas)) {
-    return { valido: false, erro: 'Resultado esperado ausente ou malformado.' }
-  }
-
-  if (obtido.colunas.length !== esperado.colunas.length) {
-    return {
-      valido: false,
-      erro: `Quantidade de colunas incompatível: esperado ${esperado.colunas.length}, obtido ${obtido.colunas.length}.`,
-    }
-  }
-
-  if (obtido.linhas.length !== esperado.linhas.length) {
-    return {
-      valido: false,
-      erro: `Quantidade de linhas incompatível: esperado ${esperado.linhas.length}, obtido ${obtido.linhas.length}.`,
-    }
-  }
-
-  const obtidoSerializado = obtido.linhas.map(serializarLinha)
-  const esperadoSerializado = esperado.linhas.map(serializarLinha)
-
-  if (esperado.ordenado) {
-    for (let i = 0; i < esperadoSerializado.length; i += 1) {
-      if (obtidoSerializado[i] !== esperadoSerializado[i]) {
-        return {
-          valido: false,
-          erro: `Ordem ou valor diferente na linha ${i + 1}.`,
-        }
-      }
-    }
-    return { valido: true, erro: null }
-  }
-
-  const ordenadoObtido = [...obtidoSerializado].sort()
-  const ordenadoEsperado = [...esperadoSerializado].sort()
-  for (let i = 0; i < ordenadoEsperado.length; i += 1) {
-    if (ordenadoObtido[i] !== ordenadoEsperado[i]) {
-      return {
-        valido: false,
-        erro: 'Os registros retornados não coincidem com o resultado esperado.',
-      }
-    }
-  }
-
-  return { valido: true, erro: null }
-}
+import { avaliarResultadoConsulta } from './avaliador-sql.js'
 
 export function validarEstruturaCaso(caso) {
   const erros = []
@@ -113,9 +62,9 @@ export function validarCaso(SQL, caso) {
           continue
         }
 
-        const comparacao = compararResultados(execucao.resultado, missao.esperado)
-        if (!comparacao.valido) {
-          erros.push(`Missão "${missao.id}": ${comparacao.erro}`)
+        const comparacao = avaliarResultadoConsulta(execucao.resultado, missao.esperado)
+        if (!comparacao.correta) {
+          erros.push(`Missão "${missao.id}": ${comparacao.mensagem}`)
           continue
         }
 

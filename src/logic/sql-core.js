@@ -1,3 +1,5 @@
+import { traduzirErroSql } from './tradutor-erros-sql.js'
+
 export const LIMITE_LINHAS_PADRAO = 200
 export const MENSAGEM_PROVA_PROTEGIDA = 'Prova não se altera! Use o seu caderno.'
 export const MENSAGEM_TABELA_REMOVIDA =
@@ -174,11 +176,14 @@ export function criarSessaoSql(SQL) {
           detalheOriginal: detalhe,
         }
       }
+      const traducao = traduzirErroSql(detalhe)
       return {
         ok: false,
         codigo: 'ERRO_SQL',
-        mensagem: 'Não foi possível executar este comando SQL. Revise o texto e tente novamente.',
-        detalheOriginal: detalhe,
+        titulo: traducao.titulo,
+        mensagem: traducao.explicacao,
+        trechoProvavel: traducao.trechoProvavel,
+        detalheOriginal: traducao.detalheOriginal,
       }
     }
   }
