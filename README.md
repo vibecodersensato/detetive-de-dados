@@ -9,7 +9,7 @@ Um jogo educativo gratuito para aprender SQL na prática, sem precisar instalar 
 **Versão atual:** 1.1.0 · **[Jogar online (GitHub Pages)](https://vibecodersensato.github.io/detetive-de-dados/)**
 
 <p align="center">
-  <img src="urdume/imgs/tela-principal.jpg" width="820" alt="Tela principal do Detetive de Dados mostrando os 5 capítulos, 20 missões, palavras SQL novas, blocos coloridos e tabelas do caso">
+  <img src="urdume/imgs/tela-principal.jpg" width="820" alt="Tela principal do Detetive de Dados mostrando seletor de tema, botão de reinício, abas de navegação, abas laterais das gavetas Missões e Tabelas, Diário do Detetive, palavras SQL novas, legenda de cores e blocos embaralhados">
 </p>
 
 ## O que você pode fazer
