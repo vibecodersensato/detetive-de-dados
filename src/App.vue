@@ -47,6 +47,7 @@ const erroAtual = ref(null)
 const avisoProgresso = ref(null)
 const sqlRestaurado = ref('')
 const gavetaTabelasAberta = ref(false)
+const gavetaMissoesAberta = ref(false)
 const tentativasMissao = ref(0)
 const sugerirDica = ref(false)
 const dicasExibidas = ref([])
@@ -227,6 +228,7 @@ function selecionarMissao(missaoId) {
   }
   missaoSelecionadaId.value = missaoId
   gavetaTabelasAberta.value = false
+  gavetaMissoesAberta.value = false
   progresso.value = { ...progresso.value, missaoAtual: missaoId }
   persistir()
   carregarMissaoNoMotor(missaoAtiva.value)
@@ -330,8 +332,9 @@ async function executarSql() {
 }
 
 function aoPressionarTecla(event) {
-  if (event.key === 'Escape' && gavetaTabelasAberta.value) {
-    gavetaTabelasAberta.value = false
+  if (event.key === 'Escape') {
+    if (gavetaTabelasAberta.value) gavetaTabelasAberta.value = false
+    if (gavetaMissoesAberta.value) gavetaMissoesAberta.value = false
   }
 }
 
@@ -433,54 +436,13 @@ onUnmounted(() => {
 
     <BancadaLivre v-else-if="abaAtiva === 'bancada' && statusBancada.liberada" :caso="casoDisqueteDourado" />
 
-    <main v-else class="layout-jogo">
-      <aside class="coluna-missoes" aria-label="Capítulos e missões">
-        <section
-          v-for="capitulo in casoDisqueteDourado.capitulos"
-          :key="capitulo.id"
-          class="grupo-capitulo"
-        >
-          <h2>{{ capitulo.titulo }}</h2>
-          <div class="lista-missoes">
-            <button
-              v-for="missao in capitulo.missoes"
-              :key="missao.id"
-              type="button"
-              class="item-missao"
-              :class="[
-                `item-missao--${statusMissoes.find((s) => s.id === missao.id)?.status}`,
-                { 'item-missao--selecionada': missaoSelecionadaId === missao.id },
-              ]"
-              @click="selecionarMissao(missao.id)"
-            >
-              <span>{{ missao.id.toUpperCase() }}</span>
-              <span v-if="statusMissoes.find((s) => s.id === missao.id)?.status === 'concluida'">
-                {{ '★'.repeat(statusMissoes.find((s) => s.id === missao.id)?.estrelas || 0) }}
-              </span>
-              <span v-else-if="statusMissoes.find((s) => s.id === missao.id)?.status === 'bloqueada'">🔒</span>
-            </button>
-          </div>
-        </section>
-
-        <p v-if="avisoProgresso" class="aviso aviso--alerta" role="status">{{ avisoProgresso }}</p>
-      </aside>
-
+    <main v-else class="layout-jogo layout-jogo--foco">
       <section class="coluna-principal">
         <div class="ficha">
           <header class="missao-topo">
-            <div class="missao-topo__linha">
-              <span class="selo selo--capitulo">
-                Capítulo {{ missaoAtiva.capituloNumero }} · {{ missaoAtiva.capituloTitulo }}
-              </span>
-              <button
-                type="button"
-                class="botao botao--secundario botao--compacto"
-                :aria-expanded="gavetaTabelasAberta"
-                @click="gavetaTabelasAberta = true"
-              >
-                Ver tabelas
-              </button>
-            </div>
+            <span class="selo selo--capitulo">
+              Capítulo {{ missaoAtiva.capituloNumero }} · {{ missaoAtiva.capituloTitulo }}
+            </span>
             <h2>Missão {{ missaoAtiva.id.toUpperCase() }}</h2>
             <p class="enunciado">{{ missaoAtiva.enunciado }}</p>
           </header>
@@ -566,25 +528,97 @@ onUnmounted(() => {
       </section>
     </main>
 
-    <div
-      v-if="gavetaTabelasAberta"
-      class="gaveta-overlay"
-      @click.self="gavetaTabelasAberta = false"
-    >
-      <aside class="gaveta-tabelas" role="dialog" aria-modal="true" aria-label="Tabelas do caso">
-        <div class="gaveta-tabelas__topo">
-          <h2>Tabelas do caso</h2>
-          <button
-            type="button"
-            class="botao botao--secundario botao--compacto"
-            aria-label="Fechar tabelas do caso"
-            @click="gavetaTabelasAberta = false"
-          >
-            Fechar ×
-          </button>
-        </div>
-        <PainelTabelas :tabelas="tabelasParaPainel" />
-      </aside>
+    <div v-if="abaAtiva === 'missoes'" class="flutuantes-laterais">
+      <button
+        type="button"
+        class="botao-flutuante botao-flutuante--esquerda"
+        :aria-expanded="gavetaMissoesAberta"
+        aria-label="Abrir lista de missões"
+        @click="gavetaMissoesAberta = true; gavetaTabelasAberta = false"
+      >
+        Missões
+      </button>
+      <button
+        type="button"
+        class="botao-flutuante botao-flutuante--direita"
+        :aria-expanded="gavetaTabelasAberta"
+        aria-label="Abrir tabelas do caso"
+        @click="gavetaTabelasAberta = true; gavetaMissoesAberta = false"
+      >
+        Ver Tabelas
+      </button>
     </div>
+
+    <Transition name="gaveta-esquerda">
+      <div
+        v-if="gavetaMissoesAberta"
+        class="gaveta-overlay gaveta-overlay--esquerda"
+        @click.self="gavetaMissoesAberta = false"
+      >
+        <aside class="gaveta-painel gaveta-painel--esquerda" role="dialog" aria-modal="true" aria-label="Capítulos e missões">
+          <div class="gaveta-tabelas__topo">
+            <h2>Missões</h2>
+            <button
+              type="button"
+              class="botao botao--secundario botao--compacto"
+              aria-label="Fechar lista de missões"
+              @click="gavetaMissoesAberta = false"
+            >
+              Fechar ×
+            </button>
+          </div>
+          <section
+            v-for="capitulo in casoDisqueteDourado.capitulos"
+            :key="capitulo.id"
+            class="grupo-capitulo"
+          >
+            <h3 class="titulo-capitulo-gaveta">{{ capitulo.titulo }}</h3>
+            <div class="lista-missoes">
+              <button
+                v-for="missao in capitulo.missoes"
+                :key="missao.id"
+                type="button"
+                class="item-missao"
+                :class="[
+                  `item-missao--${statusMissoes.find((s) => s.id === missao.id)?.status}`,
+                  { 'item-missao--selecionada': missaoSelecionadaId === missao.id },
+                ]"
+                @click="selecionarMissao(missao.id)"
+              >
+                <span>{{ missao.id.toUpperCase() }}</span>
+                <span v-if="statusMissoes.find((s) => s.id === missao.id)?.status === 'concluida'">
+                  {{ '★'.repeat(statusMissoes.find((s) => s.id === missao.id)?.estrelas || 0) }}
+                </span>
+                <span v-else-if="statusMissoes.find((s) => s.id === missao.id)?.status === 'bloqueada'">🔒</span>
+              </button>
+            </div>
+          </section>
+          <p v-if="avisoProgresso" class="aviso aviso--alerta" role="status">{{ avisoProgresso }}</p>
+        </aside>
+      </div>
+    </Transition>
+
+    <Transition name="gaveta-direita">
+      <div
+        v-if="gavetaTabelasAberta"
+        class="gaveta-overlay gaveta-overlay--direita"
+        @click.self="gavetaTabelasAberta = false"
+      >
+        <aside class="gaveta-painel gaveta-painel--direita" role="dialog" aria-modal="true" aria-label="Tabelas do caso">
+          <div class="gaveta-tabelas__topo">
+            <h2>Tabelas do caso</h2>
+            <button
+              type="button"
+              class="botao botao--secundario botao--compacto"
+              aria-label="Fechar tabelas do caso"
+              @click="gavetaTabelasAberta = false"
+            >
+              Fechar ×
+            </button>
+          </div>
+          <PainelTabelas :tabelas="tabelasParaPainel" />
+        </aside>
+      </div>
+    </Transition>
   </div>
 </template>
