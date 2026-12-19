@@ -1,6 +1,12 @@
-# TODO(projeto): nome do projeto
+# Detetive de Dados
 
-TODO(projeto): descrição pública
+Um jogo educativo gratuito para aprender SQL na prática, sem precisar instalar nem configurar ferramentas. Conduzido por um caso investigativo, você avança do apoio guiado com blocos até a escrita livre de consultas, com explicação de erros em português simples e prática sem risco de estragar os dados.
+
+## Para quem é
+
+- **Iniciantes que nunca viram SQL:** entendem o que é uma tabela e aprendem a consultá-la no próprio ritmo, no computador ou no celular, sem travar em instalação nem em erros em inglês.
+- **Quem já viu a teoria e quer praticar:** experimenta comandos à vontade em um espaço pronto, sem precisar criar tabelas ou inventar dados antes.
+- **Autores de casos novos:** podem criar e validar novas histórias em pacotes separados, sem alterar as regras do jogo.
 
 ## Este projeto foi criado com Urdume
 
