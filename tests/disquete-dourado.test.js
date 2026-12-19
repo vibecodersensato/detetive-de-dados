@@ -56,4 +56,13 @@ describe('Caso 1: O sumiço do disquete dourado', () => {
 
     sessao.fechar()
   })
+
+  it('possui reflexao narrativa do detetive em todas as 20 missoes', () => {
+    const todas = casoDisqueteDourado.capitulos.flatMap((cap) => cap.missoes)
+    expect(todas).toHaveLength(20)
+    for (const missao of todas) {
+      expect(typeof missao.reflexao).toBe('string')
+      expect(missao.reflexao.trim().length).toBeGreaterThan(20)
+    }
+  })
 })

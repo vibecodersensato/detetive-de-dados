@@ -505,6 +505,54 @@ h1 {
   font-size: 1.05rem;
 }
 
+.pensamento-detetive {
+  margin-top: 0.65rem;
+  padding: 0.85rem 1rem 0.9rem;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  border-left: 4px solid var(--cor-destaque);
+  background: var(--cor-papel-alt);
+}
+
+.pensamento-detetive__topo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-bottom: 0.35rem;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-destaque);
+}
+
+.pensamento-detetive__icone {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.pensamento-detetive__texto {
+  margin: 0;
+  font-style: italic;
+  color: var(--cor-texto-suave);
+  line-height: 1.5;
+}
+
+.pensamento-detetive__acao {
+  margin: 0.65rem 0 0;
+  padding-top: 0.55rem;
+  border-top: 1px dashed var(--cor-borda);
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: var(--cor-texto);
+}
+
+.pensamento-detetive__acao strong {
+  color: var(--cor-destaque);
+}
+
 .cartoes-termos {
   margin: 0.75rem 0;
   padding: 0.75rem;

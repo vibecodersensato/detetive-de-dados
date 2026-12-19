@@ -630,7 +630,19 @@ onUnmounted(() => {
               </div>
             </div>
             <h2>Missão {{ missaoAtiva.id.toUpperCase() }}</h2>
-            <p class="enunciado">{{ missaoAtiva.enunciado }}</p>
+            <div v-if="missaoAtiva.reflexao" class="pensamento-detetive">
+              <div class="pensamento-detetive__topo">
+                <svg class="pensamento-detetive__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+                </svg>
+                <span>Diário do detetive</span>
+              </div>
+              <p class="pensamento-detetive__texto">“{{ missaoAtiva.reflexao }}”</p>
+              <p class="pensamento-detetive__acao">
+                <strong>Objetivo:</strong> {{ missaoAtiva.enunciado }}
+              </p>
+            </div>
+            <p v-else class="enunciado">{{ missaoAtiva.enunciado }}</p>
           </header>
 
           <div v-if="termosDaMissao.novos.length > 0" class="cartoes-termos" aria-label="Palavras SQL novas">

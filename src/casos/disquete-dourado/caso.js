@@ -74,6 +74,7 @@ export const casoDisqueteDourado = {
       missoes: [
         {
           id: 'm1',
+          reflexao: 'O disquete dourado sumiu durante a festa no museu. Antes de acusar alguém, preciso conhecer quem estava lá e qual era o papel de cada convidado.',
           enunciado: 'Liste o nome e a profissão de todas as pessoas na festa.',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'nome, profissao', 'FROM', 'pessoa'], falsos: [] },
@@ -96,6 +97,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm2',
+          reflexao: 'Conhecidos os convidados, preciso olhar a movimentação pelo museu. O registro de portas vai me mostrar em quais salas as pessoas estiveram e a que horas.',
           enunciado: 'Mostre todas as salas e horários registrados na tabela acesso.',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'sala, hora', 'FROM', 'acesso'], falsos: [] },
@@ -120,6 +122,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm3',
+          reflexao: 'O segurança comentou que o disquete ficava na prateleira mais alta do cofre. Alguém mais alto teria muito mais facilidade para alcançá-lo sem deixar marcas de cadeira.',
           enunciado: 'Descubra os nomes das pessoas com altura acima de 180 cm.',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'nome', 'FROM', 'pessoa', 'WHERE', 'altura_cm > 180'], falsos: [] },
@@ -133,6 +136,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm4',
+          reflexao: 'A peça desapareceu do Cofre, então não faz sentido me distrair com a cozinha ou o jardim agora. Quero focar exatamente nos horários em que a porta do Cofre foi aberta.',
           enunciado: 'Liste os horários em que alguém entrou no Cofre.',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'hora', 'FROM', 'acesso', 'WHERE', "sala = 'Cofre'"], falsos: [] },
@@ -153,6 +157,7 @@ export const casoDisqueteDourado = {
       missoes: [
         {
           id: 'm5',
+          reflexao: 'Uma testemunha garantiu que viu o disquete dourado no lugar às 21:00 e que ele não estava mais lá às 22:00. Preciso isolar apenas quem passou pelo Cofre nessa janela.',
           enunciado: 'Encontre quem entrou no Cofre entre 21:00 e 21:59 (mostre pessoa_id e hora).',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'pessoa_id, hora', 'FROM', 'acesso', 'WHERE', "sala = 'Cofre'", 'AND', "hora BETWEEN '21:00' AND '21:59'"], falsos: ['OR'] },
@@ -166,6 +171,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm6',
+          reflexao: 'A luz do cofre piscou naquela hora e encontrei um rastro de pó fino no trinco. Quem comprou lanterna ou luvas na lojinha pode estar ligado ao plano.',
           enunciado: 'Mostre os itens e valores das compras de lanterna ou luvas.',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'item, valor', 'FROM', 'compra', 'WHERE', "item = 'lanterna'", 'OR', "item = 'luvas'"], falsos: ['AND'] },
@@ -179,6 +185,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm7',
+          reflexao: 'Um bilhete amassado perto da saída tinha duas iniciais meio borradas: parecem F ou H. Vale conferir na lista de convidados quem corresponde a essas letras.',
           enunciado: 'Liste as pessoas cujo nome começa com a letra F ou H.',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'nome', 'FROM', 'pessoa', 'WHERE', "nome LIKE 'F%'", 'OR', "nome LIKE 'H%'"], falsos: ["nome = 'F'"] },
@@ -192,6 +199,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm8',
+          reflexao: 'Melhor olhar com calma a estatura de todos que passam de 175 cm — do mais alto para o mais baixo — para comparar com a altura real da prateleira do cofre.',
           enunciado: 'Liste nome e altura das pessoas com mais de 175 cm, da mais alta para a mais baixa.',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'nome, altura_cm', 'FROM', 'pessoa', 'WHERE', 'altura_cm > 175', 'ORDER BY altura_cm DESC'], falsos: ['ASC'] },
@@ -212,6 +220,7 @@ export const casoDisqueteDourado = {
       missoes: [
         {
           id: 'm9',
+          reflexao: 'As pistas estão começando a se acumular e não posso misturar minhas anotações com as provas originais do museu. Hora de abrir meu próprio caderno de suspeitos.',
           enunciado: 'Crie a tabela suspeito no seu caderno com as colunas nome (TEXT) e status (TEXT).',
           tipoValidacao: 'estado-tabela',
           sqlInicialExtra: 'CREATE TABLE pista (id INTEGER, texto TEXT);',
@@ -227,6 +236,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm10',
+          reflexao: 'Clara esteve no Cofre no horário suspeito e ainda não tem álibi confirmado. Preciso registrar o nome dela no meu caderno para não perder esse fio.',
           enunciado: 'Anote no caderno suspeito o nome "Clara" com status "em aberto".',
           tipoValidacao: 'estado-tabela',
           sqlInicialExtra: 'CREATE TABLE suspeito (nome TEXT, status TEXT); CREATE TABLE pista (id INTEGER, texto TEXT);',
@@ -242,6 +252,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm11',
+          reflexao: 'Surgiram novos indícios ligando Heitor à lojinha naquela noite. Ainda não é uma prova definitiva, mas merece mudar o status dele para acompanhar de perto.',
           enunciado: 'Atualize no caderno suspeito o status de "Heitor" para "investigando".',
           tipoValidacao: 'estado-tabela',
           sqlInicialExtra: "CREATE TABLE suspeito (nome TEXT, status TEXT); INSERT INTO suspeito (nome, status) VALUES ('Fábio', 'em aberto'), ('Heitor', 'em aberto');",
@@ -257,6 +268,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm12',
+          reflexao: 'Ao revisar os recibos da lojinha, vi que Clara comprou apenas filme fotográfico — nenhuma lanterna para agir no escuro. Posso descartá-la do meu caderno de suspeitos.',
           enunciado: 'Risque "Clara" da tabela suspeito porque ela não comprou lanterna.',
           tipoValidacao: 'estado-tabela',
           sqlInicialExtra: "CREATE TABLE suspeito (nome TEXT, status TEXT); INSERT INTO suspeito (nome, status) VALUES ('Clara', 'em aberto'), ('Fábio', 'em aberto'), ('Heitor', 'em aberto');",
@@ -279,6 +291,7 @@ export const casoDisqueteDourado = {
       missoes: [
         {
           id: 'm13',
+          reflexao: 'Antes de fechar meu relatório para o museu, preciso ter certeza do tamanho exato da festa. Quantas pessoas ao todo circularam por ali?',
           enunciado: 'Conte quantas pessoas estavam na festa.',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'COUNT(*)', 'FROM', 'pessoa'], falsos: ['SUM(*)'] },
@@ -292,6 +305,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm14',
+          reflexao: 'O gerente da lojinha acha que o movimento da noite foi atípico. Somar o total gasto ajuda a confirmar se o registro de compras bate com o caixa.',
           enunciado: 'Calcule a soma total gasta na lojinha (coluna valor da tabela compra).',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'SUM(valor)', 'FROM', 'compra'], falsos: ['COUNT(valor)'] },
@@ -305,6 +319,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm15',
+          reflexao: 'Um movimento fora do comum em alguma sala pode apontar o foco do crime. Agrupar os registros por sala vai mostrar exatamente onde houve mais entra-e-sai.',
           enunciado: 'Conte quantos acessos cada sala recebeu (mostre sala e quantidade, ordenado pela sala).',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'sala, COUNT(*)', 'FROM', 'acesso', 'GROUP BY sala', 'ORDER BY sala'], falsos: [] },
@@ -318,6 +333,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm16',
+          reflexao: 'Agora que agrupei os acessos, quero isolar apenas as áreas realmente movimentadas — qualquer sala com mais de 2 entradas merece atenção redobrada.',
           enunciado: 'Mostre apenas as salas que tiveram mais de 2 acessos (sala e quantidade).',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'sala, COUNT(*)', 'FROM', 'acesso', 'GROUP BY sala', 'HAVING COUNT(*) > 2'], falsos: ['WHERE COUNT(*) > 2'] },
@@ -338,6 +354,7 @@ export const casoDisqueteDourado = {
       missoes: [
         {
           id: 'm17',
+          reflexao: 'Números soltos de pessoa_id não me bastam para o interrogatório: preciso cruzar os nomes reais com os horários de entrada no Cofre em ordem cronológica.',
           enunciado: 'Cruze pessoa e acesso para listar nome e hora de quem entrou no Cofre (ordenado pela hora).',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'p.nome, a.hora', 'FROM', 'pessoa p', 'JOIN acesso a ON a.pessoa_id = p.id', 'WHERE', "a.sala = 'Cofre'", 'ORDER BY a.hora'], falsos: [] },
@@ -351,6 +368,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm18',
+          reflexao: 'As lanternas vendidas na lojinha são a peça-chave para enxergar no Cofre apagado. Preciso ligar as compras aos nomes para saber quem saiu de lá com uma.',
           enunciado: 'Cruze pessoa e compra para descobrir quem comprou lanterna (mostre apenas o nome, em ordem alfabética).',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'p.nome', 'FROM', 'pessoa p', 'JOIN compra c ON c.pessoa_id = p.id', 'WHERE', "c.item = 'lanterna'", 'ORDER BY p.nome'], falsos: [] },
@@ -364,6 +382,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm19',
+          reflexao: 'É hora de amarrar os fios: cruzar convidados, acessos ao Cofre na janela do crime e compras de lanterna de uma só vez. Quem sobrar é suspeito direto.',
           enunciado: 'Cruze pessoa, acesso e compra para mostrar quem entrou no Cofre entre 21:00 e 21:59 e comprou lanterna.',
           tipoValidacao: 'consulta',
           blocos: { disponiveis: ['SELECT', 'p.nome', 'FROM', 'pessoa p', 'JOIN acesso a ON a.pessoa_id = p.id', 'JOIN compra c ON c.pessoa_id = p.id', 'WHERE', "a.sala = 'Cofre' AND a.hora BETWEEN '21:00' AND '21:59' AND c.item = 'lanterna'"], falsos: [] },
@@ -377,6 +396,7 @@ export const casoDisqueteDourado = {
         },
         {
           id: 'm20',
+          reflexao: 'Tudo se encaixa. Tenho a janela exata do Cofre, a compra da lanterna e a altura necessária para alcançar o disquete dourado. Chegou a hora de provar quem é o único culpado sem margem para dúvida.',
           enunciado: 'Acusação final: prove com uma consulta SQL quem entrou no Cofre entre 21:00 e 21:59, comprou lanterna e tem mais de 175 cm de altura.',
           tipoValidacao: 'acusacao',
           culpadoEsperado: 'Fábio',
