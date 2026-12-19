@@ -1,9 +1,42 @@
 <script setup>
-defineProps({
+import { computed, ref } from 'vue'
+
+const props = defineProps({
   resultado: { type: Object, default: null },
   feedback: { type: Object, default: null },
   erro: { type: Object, default: null },
+  sqlExecutado: { type: String, default: '' },
+  estrelas: { type: Number, default: 0 },
 })
+
+const copiado = ref(false)
+let timerCopiado = null
+
+const totalLinhas = computed(() => props.resultado?.linhas?.length || 0)
+const textoContagem = computed(() => {
+  if (totalLinhas.value === 1) return '1 linha encontrada'
+  return `${totalLinhas.value} linhas encontradas`
+})
+
+const estrelasLista = computed(() => {
+  const n = Math.max(0, Math.min(3, Number(props.estrelas) || 0))
+  return [1, 2, 3].map((i) => ({ id: i, cheia: i <= n }))
+})
+
+async function copiarSql() {
+  const texto = String(props.sqlExecutado || '').trim()
+  if (!texto || typeof window === 'undefined' || !window.navigator?.clipboard) return
+  try {
+    await window.navigator.clipboard.writeText(texto)
+    copiado.value = true
+    if (timerCopiado) window.clearTimeout(timerCopiado)
+    timerCopiado = window.setTimeout(() => {
+      copiado.value = false
+    }, 1800)
+  } catch {
+    copiado.value = false
+  }
+}
 </script>
 
 <template>
@@ -26,7 +59,25 @@ defineProps({
       :class="feedback.correta ? 'aviso--sucesso' : 'aviso--alerta'"
       role="status"
     >
-      <strong>{{ feedback.correta ? 'Missão concluída!' : 'Quase lá' }}</strong>
+      <div class="feedback-topo">
+        <strong>{{ feedback.correta ? 'Missão concluída!' : 'Quase lá' }}</strong>
+        <div
+          v-if="feedback.correta && estrelas > 0"
+          class="estrelas-banner"
+          :aria-label="`${estrelas} de 3 estrelas conquistadas`"
+        >
+          <span
+            v-for="item in estrelasLista"
+            :key="item.id"
+            class="estrela-item"
+            :class="{ 'estrela-item--cheia': item.cheia }"
+            :style="{ animationDelay: `${(item.id - 1) * 90}ms` }"
+            aria-hidden="true"
+          >
+            ★
+          </span>
+        </div>
+      </div>
       <p>{{ feedback.mensagem }}</p>
       <div v-if="feedback.detalhe?.extras?.length" class="diff-bloco">
         <span>Exemplos a mais:</span>
@@ -39,6 +90,17 @@ defineProps({
     </div>
 
     <div v-if="resultado && resultado.colunas?.length" class="resultado-tabela-wrap">
+      <div class="resultado-barra">
+        <span class="resultado-contador">{{ textoContagem }}</span>
+        <button
+          v-if="sqlExecutado && sqlExecutado.trim()"
+          type="button"
+          class="botao-mini botao-copiar"
+          @click="copiarSql"
+        >
+          {{ copiado ? 'Copiado! ✓' : 'Copiar SQL' }}
+        </button>
+      </div>
       <p v-if="resultado.aviso" class="aviso-limite">{{ resultado.aviso }}</p>
       <table class="tabela-resultado">
         <thead>

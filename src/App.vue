@@ -48,7 +48,21 @@ const avisoProgresso = ref(null)
 const sqlRestaurado = ref('')
 const gavetaTabelasAberta = ref(false)
 const gavetaMissoesAberta = ref(false)
+const celebrarMissao = ref(false)
+const novaPistaDestaque = ref(false)
+const bancadaRecemLiberada = ref(false)
+const avisoBancadaLiberada = ref(false)
 const tentativasMissao = ref(0)
+let timerCelebracao = null
+let timerBancada = null
+
+const particulasConfete = Array.from({ length: 14 }, (_, i) => ({
+  id: i,
+  angulo: `${Math.round((360 / 14) * i)}deg`,
+  distancia: `${70 + (i % 3) * 28}px`,
+  cor: ['#f59e0b', '#16a34a', '#2563eb', '#dc2626', '#9333ea'][i % 5],
+  atraso: `${(i % 4) * 35}ms`,
+}))
 const sugerirDica = ref(false)
 const dicasExibidas = ref([])
 const restamDicas = ref(2)
@@ -261,6 +275,39 @@ function aoRevelarBlocosCap5() {
   estadoDicas.abrirBlocosApoio()
 }
 
+function dispararCelebracao({ liberouBancada = false } = {}) {
+  celebrarMissao.value = false
+  novaPistaDestaque.value = false
+  if (timerCelebracao) window.clearTimeout(timerCelebracao)
+
+  if (typeof window !== 'undefined') {
+    window.requestAnimationFrame(() => {
+      celebrarMissao.value = true
+      novaPistaDestaque.value = true
+    })
+    timerCelebracao = window.setTimeout(() => {
+      celebrarMissao.value = false
+      novaPistaDestaque.value = false
+    }, 2600)
+  }
+
+  if (liberouBancada) {
+    bancadaRecemLiberada.value = true
+    avisoBancadaLiberada.value = true
+    if (timerBancada) window.clearTimeout(timerBancada)
+    if (typeof window !== 'undefined') {
+      timerBancada = window.setTimeout(() => {
+        bancadaRecemLiberada.value = false
+      }, 3200)
+    }
+  }
+}
+
+function irParaBancadaLivre() {
+  avisoBancadaLiberada.value = false
+  abaAtiva.value = 'bancada'
+}
+
 async function executarSql() {
   if (estadoMotor.value !== 'pronto' || missaoConcluida.value) return
   erroAtual.value = null
@@ -311,6 +358,7 @@ async function executarSql() {
       : avaliarResultadoConsulta(resultadoParaAvaliar, missaoAtiva.value.esperado)
 
   if (avaliacao.correta) {
+    const bancadaAntes = statusBancada.value.liberada
     estadoDicas.registrarAcerto()
     sugerirDica.value = false
     const estrelasGanhas = calcularEstrelas({
@@ -322,6 +370,8 @@ async function executarSql() {
     sqlRestaurado.value = sqlAtual.value.trim()
     registrarTermosComoVistos()
     persistir()
+    const liberouBancada = !bancadaAntes && bancadaLivreLiberada(casoDisqueteDourado, progresso.value).liberada
+    dispararCelebracao({ liberouBancada })
     feedbackAtual.value = {
       correta: true,
       mensagem: `${avaliacao.mensagem} Você conquistou ${estrelasGanhas} estrela(s) nesta tentativa!`,
@@ -343,6 +393,13 @@ function aoPressionarTecla(event) {
   if (event.key === 'Escape') {
     if (gavetaTabelasAberta.value) gavetaTabelasAberta.value = false
     if (gavetaMissoesAberta.value) gavetaMissoesAberta.value = false
+    return
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && abaAtiva.value === 'missoes') {
+    if (!missaoConcluida.value && estadoMotor.value === 'pronto') {
+      event.preventDefault()
+      executarSql()
+    }
   }
 }
 
@@ -379,6 +436,8 @@ onMounted(() => {
 onUnmounted(() => {
   if (typeof window !== 'undefined') {
     window.removeEventListener('keydown', aoPressionarTecla)
+    if (timerCelebracao) window.clearTimeout(timerCelebracao)
+    if (timerBancada) window.clearTimeout(timerBancada)
   }
   clienteSql.encerrar()
 })
@@ -425,8 +484,8 @@ onUnmounted(() => {
       <button
         type="button"
         class="aba"
-        :class="{ 'aba--ativa': abaAtiva === 'quadro' }"
-        @click="abaAtiva = 'quadro'"
+        :class="{ 'aba--ativa': abaAtiva === 'quadro', 'aba--pulso-pista': novaPistaDestaque }"
+        @click="abaAtiva = 'quadro'; novaPistaDestaque = false"
       >
         <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <rect x="3" y="4" width="18" height="16" rx="2" />
@@ -436,13 +495,14 @@ onUnmounted(() => {
         </svg>
         <span>Quadro de Pistas</span>
         <span class="aba__badge">{{ quadroInvestigacao.nos.length - 1 }}</span>
+        <span v-if="novaPistaDestaque" class="selo-nova-pista" aria-hidden="true">+1 pista!</span>
       </button>
       <button
         type="button"
         class="aba"
-        :class="{ 'aba--ativa': abaAtiva === 'bancada' }"
+        :class="{ 'aba--ativa': abaAtiva === 'bancada', 'aba--bancada-liberada': bancadaRecemLiberada }"
         :disabled="!statusBancada.liberada"
-        @click="abaAtiva = 'bancada'"
+        @click="abaAtiva = 'bancada'; avisoBancadaLiberada = false"
       >
         <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 3h6M10 3v6l-4.5 7.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 9V3" />
@@ -450,6 +510,7 @@ onUnmounted(() => {
         </svg>
         <span>Bancada Livre</span>
         <span v-if="!statusBancada.liberada" class="selo selo--neutro">bloqueada</span>
+        <span v-else-if="bancadaRecemLiberada" class="selo-nova-pista selo-nova-pista--ouro" aria-hidden="true">Liberada!</span>
       </button>
     </nav>
 
@@ -518,9 +579,11 @@ onUnmounted(() => {
                 type="button"
                 class="botao"
                 :disabled="estadoMotor !== 'pronto'"
+                title="Atalho: Ctrl+Enter (ou Cmd+Enter)"
                 @click="executarSql"
               >
                 {{ missaoAtiva.tipoValidacao === 'acusacao' ? 'Confirmar acusação' : 'Executar SQL' }}
+                <span class="atalho-botao" aria-hidden="true">Ctrl+↵</span>
               </button>
 
               <button
@@ -533,34 +596,46 @@ onUnmounted(() => {
                 Pedir dica ({{ restamDicas }} restante{{ restamDicas === 1 ? '' : 's' }})
               </button>
 
-              <button
-                v-if="(feedbackAtual?.correta || missaoConcluida) && indiceProximaMissao"
-                type="button"
-                class="botao botao--proxima"
-                @click="avancarProximaMissao"
-              >
-                <span>Próxima Missão</span>
-                <span class="botao--proxima__badge">{{ indiceProximaMissao.id.toUpperCase() }}</span>
-                <svg class="botao--proxima__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="M5 12h14M13 6l6 6-6 6" />
-                </svg>
-              </button>
+              <Transition name="proxima-pop">
+                <button
+                  v-if="(feedbackAtual?.correta || missaoConcluida) && indiceProximaMissao"
+                  type="button"
+                  class="botao botao--proxima"
+                  @click="avancarProximaMissao"
+                >
+                  <span>Próxima Missão</span>
+                  <span class="botao--proxima__badge">{{ indiceProximaMissao.id.toUpperCase() }}</span>
+                  <svg class="botao--proxima__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M5 12h14M13 6l6 6-6 6" />
+                  </svg>
+                </button>
+              </Transition>
             </div>
 
             <div v-if="sugerirDica" class="aviso aviso--alerta" role="status">
               Você tentou 3 vezes seguidas — que tal abrir uma dica para ajudar a destravar?
             </div>
 
-            <div v-if="dicasExibidas.length > 0" class="dicas-lista">
-              <p v-for="(dica, i) in dicasExibidas" :key="i" class="dica-item">
-                <strong>Dica {{ i + 1 }}:</strong> {{ dica }}
-              </p>
+            <div v-if="dicasExibidas.length > 0" class="dicas-lista" aria-label="Dicas abertas">
+              <article
+                v-for="(dica, i) in dicasExibidas"
+                :key="i"
+                class="dica-card"
+                :class="i === 0 ? 'dica-card--conceito' : 'dica-card--direta'"
+              >
+                <span class="dica-card__etiqueta">
+                  Dica {{ i + 1 }} · {{ i === 0 ? 'Conceito' : 'Pista direta' }}
+                </span>
+                <p class="dica-item">{{ dica }}</p>
+              </article>
             </div>
 
             <TabelaResultado
               :resultado="resultadoAtual"
               :feedback="feedbackAtual"
               :erro="erroAtual"
+              :sql-executado="sqlAtual"
+              :estrelas="statusMissaoAtiva?.estrelas || 0"
             />
 
             <VisualizacaoComando :visualizacao="visualizacaoAtual" />
@@ -672,5 +747,42 @@ onUnmounted(() => {
           <PainelTabelas :tabelas="tabelasParaPainel" />
         </div>
       </aside>
+    <div v-if="celebrarMissao" class="celebracao-overlay" aria-hidden="true">
+      <div class="celebracao-centro">
+        <span
+          v-for="p in particulasConfete"
+          :key="p.id"
+          class="confete-particula"
+          :style="{
+            '--angulo': p.angulo,
+            '--distancia': p.distancia,
+            '--cor-particula': p.cor,
+            animationDelay: p.atraso,
+          }"
+        />
+      </div>
+    </div>
+
+    <Transition name="toast-desbloqueio">
+      <div
+        v-if="avisoBancadaLiberada"
+        class="toast-desbloqueio"
+        role="status"
+        aria-live="polite"
+      >
+        <div class="toast-desbloqueio__conteudo">
+          <strong>Bancada Livre desbloqueada!</strong>
+          <p>Você concluiu o Capítulo 1 e agora pode experimentar comandos SQL à vontade em cópias seguras das tabelas.</p>
+        </div>
+        <div class="toast-desbloqueio__acoes">
+          <button type="button" class="botao botao--proxima botao--compacto" @click="irParaBancadaLivre">
+            Explorar Bancada
+          </button>
+          <button type="button" class="botao botao--secundario botao--compacto" @click="avisoBancadaLiberada = false">
+            Fechar
+          </button>
+        </div>
+      </div>
+    </Transition>
   </div>
 </template>
