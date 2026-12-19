@@ -1,77 +1,499 @@
 <script setup>
-import { onMounted, onUnmounted, ref } from 'vue'
-import { carregarProgresso } from './logic/progresso-storage.js'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { casoDisqueteDourado } from './casos/disquete-dourado/caso.js'
+import { carregarProgresso, reiniciarProgresso, salvarProgresso } from './logic/progresso-storage.js'
 import { criarClienteSql } from './logic/sql-client.js'
-import { casoExemplo } from './casos/caso-exemplo/caso.js'
+import { obterStatusMissoes, tentarAbrirMissao } from './logic/progressao-missoes.js'
+import { avaliarResultadoConsulta } from './logic/avaliador-sql.js'
+import { avaliarAcusacao } from './logic/acusacao.js'
+import { criarEstadoDicas } from './logic/dicas-missao.js'
+import { atualizarEstrelasNoProgresso, calcularEstrelas, calcularTotalEstrelas } from './logic/estrelas.js'
+import { detectarTermosNovos } from './logic/glossario-sql.js'
+import { bancadaLivreLiberada } from './logic/bancada-livre.js'
+import BlocosSql from './components/blocos-sql.vue'
+import PainelTabelas from './components/painel-tabelas.vue'
+import TabelaResultado from './components/tabela-resultado.vue'
+import BancadaLivre from './components/bancada-livre.vue'
 
+const abaAtiva = ref('missoes')
 const estadoMotor = ref('carregando')
 const erroMotor = ref(null)
 const avisoStorage = ref(null)
-const missaoAtual = ref('m1')
+const progresso = ref({
+  schemaVersion: 1,
+  casoAtual: casoDisqueteDourado.id,
+  missaoAtual: 'm1',
+  missoesResolvidas: {},
+  termosVistos: [],
+  preferencias: { movimentoReduzido: null },
+})
+
+const missaoSelecionadaId = ref('m1')
+const sqlAtual = ref('')
+const resultadoAtual = ref(null)
+const feedbackAtual = ref(null)
+const erroAtual = ref(null)
+const avisoProgresso = ref(null)
+const tentativasMissao = ref(0)
+const sugerirDica = ref(false)
+const dicasExibidas = ref([])
+const restamDicas = ref(2)
 
 const clienteSql = criarClienteSql()
+let estadoDicas = criarEstadoDicas([], { capitulo: 1 })
 
-async function iniciarMotor() {
+const todasMissoes = computed(() =>
+  casoDisqueteDourado.capitulos.flatMap((cap, capIndex) =>
+    cap.missoes.map((missao) => ({
+      ...missao,
+      capituloId: cap.id,
+      capituloNumero: capIndex + 1,
+      capituloTitulo: cap.titulo,
+      apoio: cap.apoio,
+    })),
+  ),
+)
+
+const statusMissoes = computed(() => obterStatusMissoes(casoDisqueteDourado, progresso.value))
+const totalEstrelas = computed(() => calcularTotalEstrelas(progresso.value, 60))
+const statusBancada = computed(() => bancadaLivreLiberada(casoDisqueteDourado, progresso.value))
+
+const missaoAtiva = computed(
+  () => todasMissoes.value.find((m) => m.id === missaoSelecionadaId.value) || todasMissoes.value[0],
+)
+
+const indiceProximaMissao = computed(() => {
+  const idx = todasMissoes.value.findIndex((m) => m.id === missaoAtiva.value.id)
+  return idx >= 0 && idx + 1 < todasMissoes.value.length ? todasMissoes.value[idx + 1] : null
+})
+
+const termosDaMissao = computed(() => {
+  const baseTexto = [
+    missaoAtiva.value.solucao,
+    ...(missaoAtiva.value.blocos?.disponiveis || []),
+  ].join(' ')
+  return detectarTermosNovos(baseTexto, progresso.value.termosVistos || [])
+})
+
+const movimentoReduzidoAtivo = computed(() => {
+  const pref = progresso.value.preferencias?.movimentoReduzido
+  if (typeof pref === 'boolean') return pref
+  if (typeof window !== 'undefined' && window.matchMedia) {
+    return window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  }
+  return false
+})
+
+watch(
+  movimentoReduzidoAtivo,
+  (ativo) => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.classList.toggle('movimento-reduzido', ativo)
+    }
+  },
+  { immediate: true },
+)
+
+const tabelasParaPainel = computed(() => {
+  const tabelasCaso = casoDisqueteDourado.tabelas.map((t) => ({
+    nome: t.nome,
+    criada: true,
+    protegida: t.protegida,
+    colunas: t.colunas,
+    amostra: t.linhas.slice(0, 3).map((l) => t.colunas.map((c) => l[c.nome])),
+    aviso: null,
+  }))
+
+  const temSuspeito = missaoAtiva.value.capituloNumero === 3 && missaoAtiva.value.id !== 'm9'
+  const tabelasCaderno = [
+    {
+      nome: 'suspeito',
+      criada: temSuspeito,
+      protegida: false,
+      colunas: [
+        { nome: 'nome', tipo: 'TEXT', descricao: 'Nome do suspeito anotado.' },
+        { nome: 'status', tipo: 'TEXT', descricao: 'Situação da investigação.' },
+      ],
+      amostra: [],
+      aviso: 'A tabela "suspeito" ainda não foi criada nesta missão. Use CREATE TABLE quando solicitado.',
+    },
+    {
+      nome: 'pista',
+      criada: missaoAtiva.value.capituloNumero === 3,
+      protegida: false,
+      colunas: [
+        { nome: 'id', tipo: 'INTEGER', descricao: 'Número da pista.' },
+        { nome: 'texto', tipo: 'TEXT', descricao: 'Anotação de apoio do detetive.' },
+      ],
+      amostra: [],
+      aviso: 'A tabela "pista" ainda não foi criada. Ela é usada no Capítulo 3.',
+    },
+  ]
+
+  return [...tabelasCaso, ...tabelasCaderno]
+})
+
+function persistir() {
+  salvarProgresso(progresso.value)
+}
+
+function registrarTermosComoVistos() {
+  const novos = termosDaMissao.value.novos.map((t) => t.termo)
+  if (novos.length === 0) return
+  const atuais = Array.isArray(progresso.value.termosVistos) ? progresso.value.termosVistos : []
+  progresso.value = {
+    ...progresso.value,
+    termosVistos: [...new Set([...atuais, ...novos])],
+  }
+  persistir()
+}
+
+async function carregarMissaoNoMotor(missao) {
   estadoMotor.value = 'carregando'
   erroMotor.value = null
+  sqlAtual.value = ''
+  resultadoAtual.value = null
+  feedbackAtual.value = null
+  erroAtual.value = null
+  tentativasMissao.value = 0
+  sugerirDica.value = false
+  dicasExibidas.value = []
 
-  const resposta = await clienteSql.carregarMissao(casoExemplo, casoExemplo.capitulos[0].missoes[0])
-  if (resposta.ok) {
+  estadoDicas = criarEstadoDicas(missao.dicas || [], { capitulo: missao.capituloNumero })
+  restamDicas.value = estadoDicas.restamDicas()
+
+  const resp = await clienteSql.carregarMissao(casoDisqueteDourado, missao)
+  if (resp.ok) {
     estadoMotor.value = 'pronto'
     return
   }
-
   estadoMotor.value = 'erro'
-  erroMotor.value = resposta.mensagem || 'Falha ao iniciar o motor SQL.'
+  erroMotor.value = resp.mensagem || 'Não foi possível carregar o motor SQL.'
+}
+
+function selecionarMissao(missaoId) {
+  avisoProgresso.value = null
+  const tentativa = tentarAbrirMissao(casoDisqueteDourado, progresso.value, missaoId)
+  if (!tentativa.permitido) {
+    avisoProgresso.value = tentativa.motivo
+    return
+  }
+  if (missaoSelecionadaId.value !== missaoId) {
+    registrarTermosComoVistos()
+  }
+  missaoSelecionadaId.value = missaoId
+  progresso.value = { ...progresso.value, missaoAtual: missaoId }
+  persistir()
+  carregarMissaoNoMotor(missaoAtiva.value)
+}
+
+function avancarProximaMissao() {
+  if (indiceProximaMissao.value) {
+    selecionarMissao(indiceProximaMissao.value.id)
+  }
+}
+
+function pedirDica() {
+  const resp = estadoDicas.pedirProximaDica()
+  if (resp.ok) {
+    dicasExibidas.value = estadoDicas.dicasAbertas()
+    restamDicas.value = resp.restam
+    sugerirDica.value = false
+  }
+}
+
+function aoRevelarBlocosCap5() {
+  estadoDicas.abrirBlocosApoio()
+}
+
+async function executarSql() {
+  if (estadoMotor.value !== 'pronto') return
+  erroAtual.value = null
+  feedbackAtual.value = null
+  resultadoAtual.value = null
+
+  const resp = await clienteSql.executar(sqlAtual.value)
+  if (!resp.ok) {
+    const infoErro = estadoDicas.registrarErro()
+    tentativasMissao.value += 1
+    sugerirDica.value = infoErro.sugerirDica
+    erroAtual.value = {
+      titulo: resp.titulo || 'Não foi possível executar o comando',
+      mensagem: resp.mensagem,
+      trechoProvavel: resp.trechoProvavel,
+      detalheOriginal: resp.detalheOriginal,
+    }
+    return
+  }
+
+  let resultadoParaAvaliar = resp.resultado
+  if (missaoAtiva.value.tipoValidacao === 'estado-tabela') {
+    const verificacao = await clienteSql.executar(missaoAtiva.value.consultaVerificacao)
+    if (!verificacao.ok) {
+      const infoErro = estadoDicas.registrarErro()
+      tentativasMissao.value += 1
+      sugerirDica.value = infoErro.sugerirDica
+      erroAtual.value = {
+        titulo: verificacao.titulo || 'Tabela do caderno ainda não corresponde ao esperado',
+        mensagem: verificacao.mensagem,
+        trechoProvavel: verificacao.trechoProvavel,
+        detalheOriginal: verificacao.detalheOriginal,
+      }
+      return
+    }
+    resultadoParaAvaliar = verificacao.resultado
+  }
+
+  resultadoAtual.value = resultadoParaAvaliar
+  tentativasMissao.value += 1
+
+  const avaliacao =
+    missaoAtiva.value.tipoValidacao === 'acusacao'
+      ? avaliarAcusacao(resultadoParaAvaliar, missaoAtiva.value.esperado, {
+          culpado: missaoAtiva.value.culpadoEsperado,
+          dicasInocentes: missaoAtiva.value.dicasInocentes,
+        })
+      : avaliarResultadoConsulta(resultadoParaAvaliar, missaoAtiva.value.esperado)
+
+  if (avaliacao.correta) {
+    estadoDicas.registrarAcerto()
+    sugerirDica.value = false
+    const estrelasGanhas = calcularEstrelas({
+      tentativas: tentativasMissao.value,
+      usouDica: estadoDicas.usouDica(),
+    })
+    progresso.value = atualizarEstrelasNoProgresso(progresso.value, missaoAtiva.value.id, estrelasGanhas)
+    registrarTermosComoVistos()
+    persistir()
+    feedbackAtual.value = {
+      correta: true,
+      mensagem: `${avaliacao.mensagem} Você conquistou ${estrelasGanhas} estrela(s) nesta tentativa!`,
+      detalhe: avaliacao,
+    }
+    return
+  }
+
+  const infoErro = estadoDicas.registrarErro()
+  sugerirDica.value = infoErro.sugerirDica
+  feedbackAtual.value = {
+    correta: false,
+    mensagem: avaliacao.mensagem,
+    detalhe: avaliacao,
+  }
+}
+
+function alternarMovimentoReduzido() {
+  const proximo = !movimentoReduzidoAtivo.value
+  progresso.value = {
+    ...progresso.value,
+    preferencias: {
+      ...progresso.value.preferencias,
+      movimentoReduzido: proximo,
+    },
+  }
+  persistir()
+}
+
+function confirmarReinicio() {
+  if (typeof window !== 'undefined' && !window.confirm('Tem certeza de que deseja apagar seu progresso e voltar à missão 1?')) {
+    return
+  }
+  progresso.value = { ...reiniciarProgresso(), termosVistos: [] }
+  missaoSelecionadaId.value = 'm1'
+  abaAtiva.value = 'missoes'
+  carregarMissaoNoMotor(missaoAtiva.value)
 }
 
 onMounted(() => {
   const estadoLocal = carregarProgresso()
-  missaoAtual.value = estadoLocal.progresso.missaoAtual
   if (!estadoLocal.disponivel) {
     avisoStorage.value = estadoLocal.aviso
   }
-  iniciarMotor()
+  progresso.value = {
+    ...estadoLocal.progresso,
+    termosVistos: Array.isArray(estadoLocal.progresso.termosVistos) ? estadoLocal.progresso.termosVistos : [],
+  }
+  missaoSelecionadaId.value = progresso.value.missaoAtual || 'm1'
+  carregarMissaoNoMotor(missaoAtiva.value)
 })
 
-onUnmounted(() => {
-  clienteSql.encerrar()
-})
+onUnmounted(() => clienteSql.encerrar())
 </script>
 
 <template>
-  <main class="tela-inicial">
-    <section class="ficha" aria-labelledby="titulo-jogo">
-      <header class="cabecalho">
-        <img
-          src="/logo.png"
-          alt="Emblema do Detetive de Dados"
-          class="logo"
-        />
+  <div class="app-shell">
+    <header class="topo">
+      <div class="marca">
+        <img src="/logo.png" alt="Emblema do Detetive de Dados" class="logo" />
         <div>
-          <h1 id="titulo-jogo">Detetive de Dados</h1>
-          <p class="subtitulo">Ambiente de investigação SQL pronto no navegador</p>
+          <h1>Detetive de Dados</h1>
+          <p class="subtitulo">{{ casoDisqueteDourado.titulo }}</p>
         </div>
-      </header>
-
-      <div v-if="avisoStorage" class="aviso" role="alert">
-        {{ avisoStorage }}
       </div>
 
-      <div v-if="estadoMotor === 'erro'" class="aviso aviso--erro" role="alert">
-        <p>{{ erroMotor }}</p>
-        <button type="button" class="botao" @click="iniciarMotor">
-          Tentar novamente
+      <div class="topo-acoes">
+        <span class="placar-estrelas" aria-label="Total de estrelas">
+          ★ {{ totalEstrelas.total }} / {{ totalEstrelas.maximo }}
+        </span>
+        <button
+          type="button"
+          class="botao botao--secundario"
+          :aria-pressed="movimentoReduzidoAtivo"
+          @click="alternarMovimentoReduzido"
+        >
+          Movimento reduzido: {{ movimentoReduzidoAtivo ? 'Ativo' : 'Automático' }}
+        </button>
+        <button type="button" class="botao botao--secundario" @click="confirmarReinicio">
+          Recomeçar
         </button>
       </div>
+    </header>
 
-      <p v-else-if="estadoMotor === 'carregando'" class="status-motor" aria-live="polite">
-        Carregando motor SQLite local...
-      </p>
+    <div v-if="avisoStorage" class="aviso" role="alert">{{ avisoStorage }}</div>
 
-      <p v-else class="status-motor" aria-live="polite">
-        Motor SQL pronto. Missão atual: {{ missaoAtual }}.
-      </p>
-    </section>
-  </main>
+    <nav class="abas" aria-label="Áreas do jogo">
+      <button
+        type="button"
+        class="aba"
+        :class="{ 'aba--ativa': abaAtiva === 'missoes' }"
+        @click="abaAtiva = 'missoes'"
+      >
+        Missões do Caso
+      </button>
+      <button
+        type="button"
+        class="aba"
+        :class="{ 'aba--ativa': abaAtiva === 'bancada' }"
+        :disabled="!statusBancada.liberada"
+        @click="abaAtiva = 'bancada'"
+      >
+        Bancada Livre
+        <span v-if="!statusBancada.liberada" class="selo selo--neutro">bloqueada</span>
+      </button>
+    </nav>
+
+    <p v-if="!statusBancada.liberada && abaAtiva === 'missoes'" class="nota-bancada">
+      {{ statusBancada.motivo }}
+    </p>
+
+    <BancadaLivre v-if="abaAtiva === 'bancada' && statusBancada.liberada" :caso="casoDisqueteDourado" />
+
+    <main v-else class="layout-jogo">
+      <aside class="coluna-missoes" aria-label="Capítulos e missões">
+        <section
+          v-for="capitulo in casoDisqueteDourado.capitulos"
+          :key="capitulo.id"
+          class="grupo-capitulo"
+        >
+          <h2>{{ capitulo.titulo }}</h2>
+          <div class="lista-missoes">
+            <button
+              v-for="missao in capitulo.missoes"
+              :key="missao.id"
+              type="button"
+              class="item-missao"
+              :class="[
+                `item-missao--${statusMissoes.find((s) => s.id === missao.id)?.status}`,
+                { 'item-missao--selecionada': missaoSelecionadaId === missao.id },
+              ]"
+              @click="selecionarMissao(missao.id)"
+            >
+              <span>{{ missao.id.toUpperCase() }}</span>
+              <span v-if="statusMissoes.find((s) => s.id === missao.id)?.status === 'concluida'">
+                {{ '★'.repeat(statusMissoes.find((s) => s.id === missao.id)?.estrelas || 0) }}
+              </span>
+              <span v-else-if="statusMissoes.find((s) => s.id === missao.id)?.status === 'bloqueada'">🔒</span>
+            </button>
+          </div>
+        </section>
+
+        <p v-if="avisoProgresso" class="aviso aviso--alerta" role="status">{{ avisoProgresso }}</p>
+      </aside>
+
+      <section class="coluna-principal">
+        <div class="ficha">
+          <header class="missao-topo">
+            <span class="selo selo--capitulo">
+              Capítulo {{ missaoAtiva.capituloNumero }} · {{ missaoAtiva.capituloTitulo }}
+            </span>
+            <h2>Missão {{ missaoAtiva.id.toUpperCase() }}</h2>
+            <p class="enunciado">{{ missaoAtiva.enunciado }}</p>
+          </header>
+
+          <div v-if="termosDaMissao.novos.length > 0" class="cartoes-termos" aria-label="Palavras SQL novas">
+            <p class="cartoes-termos__titulo">Palavras novas desta missão:</p>
+            <div class="cartoes-termos__lista">
+              <div v-for="item in termosDaMissao.novos" :key="item.termo" class="termo-card">
+                <strong>{{ item.termo }}</strong>: {{ item.resumo }}
+              </div>
+            </div>
+          </div>
+
+          <div v-if="estadoMotor === 'erro'" class="aviso aviso--erro" role="alert">
+            <p>{{ erroMotor }}</p>
+            <button type="button" class="botao" @click="carregarMissaoNoMotor(missaoAtiva)">
+              Tentar novamente
+            </button>
+          </div>
+
+          <template v-else>
+            <BlocosSql
+              v-model="sqlAtual"
+              :disponiveis="missaoAtiva.blocos?.disponiveis || []"
+              :falsos="missaoAtiva.blocos?.falsos || []"
+              :apoio="missaoAtiva.apoio"
+              @revelar-blocos="aoRevelarBlocosCap5"
+            />
+
+            <div class="acoes-missao">
+              <button
+                type="button"
+                class="botao"
+                :disabled="estadoMotor !== 'pronto'"
+                @click="executarSql"
+              >
+                {{ missaoAtiva.tipoValidacao === 'acusacao' ? 'Confirmar acusação' : 'Executar SQL' }}
+              </button>
+
+              <button
+                type="button"
+                class="botao botao--secundario"
+                :disabled="restamDicas === 0"
+                @click="pedirDica"
+              >
+                Pedir dica ({{ restamDicas }} restante{{ restamDicas === 1 ? '' : 's' }})
+              </button>
+
+              <button
+                v-if="feedbackAtual?.correta && indiceProximaMissao"
+                type="button"
+                class="botao botao--sucesso"
+                @click="avancarProximaMissao"
+              >
+                Próxima missão →
+              </button>
+            </div>
+
+            <div v-if="sugerirDica" class="aviso aviso--alerta" role="status">
+              Você tentou 3 vezes seguidas — que tal abrir uma dica para ajudar a destravar?
+            </div>
+
+            <div v-if="dicasExibidas.length > 0" class="dicas-lista">
+              <p v-for="(dica, i) in dicasExibidas" :key="i" class="dica-item">
+                <strong>Dica {{ i + 1 }}:</strong> {{ dica }}
+              </p>
+            </div>
+
+            <TabelaResultado
+              :resultado="resultadoAtual"
+              :feedback="feedbackAtual"
+              :erro="erroAtual"
+            />
+          </template>
+        </div>
+
+        <PainelTabelas :tabelas="tabelasParaPainel" />
+      </section>
+    </main>
+  </div>
 </template>
