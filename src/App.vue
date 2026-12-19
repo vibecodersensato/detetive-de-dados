@@ -3,6 +3,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { casoDisqueteDourado } from './casos/disquete-dourado/caso.js'
 import {
   carregarProgresso,
+  deveExibirBriefingInicial,
+  marcarBriefingVisto,
   obterSolucaoMissao,
   reiniciarProgresso,
   salvarProgresso,
@@ -24,6 +26,7 @@ import TabelaResultado from './components/tabela-resultado.vue'
 import BancadaLivre from './components/bancada-livre.vue'
 import VisualizacaoComando from './components/visualizacao-comando.vue'
 import QuadroPistas from './components/quadro-pistas.vue'
+import SplashBriefing from './components/splash-briefing.vue'
 
 const abaAtiva = ref('missoes')
 const estadoMotor = ref('carregando')
@@ -49,6 +52,7 @@ const sqlRestaurado = ref('')
 const gavetaTabelasAberta = ref(false)
 const gavetaMissoesAberta = ref(false)
 const modalReinicioAberto = ref(false)
+const splashBriefingAberta = ref(false)
 const celebrarMissao = ref(false)
 const novaPistaDestaque = ref(false)
 const bancadaRecemLiberada = ref(false)
@@ -422,6 +426,10 @@ async function executarSql() {
 
 function aoPressionarTecla(event) {
   if (event.key === 'Escape') {
+    if (splashBriefingAberta.value) {
+      fecharBriefing()
+      return
+    }
     if (modalReinicioAberto.value) {
       modalReinicioAberto.value = false
       return
@@ -438,6 +446,18 @@ function aoPressionarTecla(event) {
   }
 }
 
+function abrirBriefing() {
+  splashBriefingAberta.value = true
+}
+
+function fecharBriefing() {
+  splashBriefingAberta.value = false
+  if (!progresso.value.briefingVisto) {
+    progresso.value = marcarBriefingVisto(progresso.value)
+    persistir()
+  }
+}
+
 function abrirModalReinicio() {
   modalReinicioAberto.value = true
 }
@@ -447,6 +467,7 @@ function executarReinicio() {
   progresso.value = { ...reiniciarProgresso(), termosVistos: [] }
   missaoSelecionadaId.value = 'm1'
   abaAtiva.value = 'missoes'
+  splashBriefingAberta.value = deveExibirBriefingInicial(progresso.value)
   carregarMissaoNoMotor(missaoAtiva.value)
 }
 
@@ -464,6 +485,7 @@ onMounted(() => {
     termosVistos: Array.isArray(estadoLocal.progresso.termosVistos) ? estadoLocal.progresso.termosVistos : [],
   }
   missaoSelecionadaId.value = progresso.value.missaoAtual || 'm1'
+  splashBriefingAberta.value = deveExibirBriefingInicial(progresso.value)
   carregarMissaoNoMotor(missaoAtiva.value)
   if (typeof window !== 'undefined') {
     window.addEventListener('keydown', aoPressionarTecla)
@@ -536,6 +558,21 @@ onUnmounted(() => {
             </svg>
           </button>
         </div>
+
+        <button
+          type="button"
+          class="botao botao--secundario botao-icone-topo"
+          aria-label="Abrir briefing do caso"
+          title="Briefing do caso"
+          @click="abrirBriefing"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            <line x1="9" y1="7" x2="16" y2="7" />
+            <line x1="9" y1="11" x2="14" y2="11" />
+          </svg>
+        </button>
 
         <button
           type="button"
@@ -912,5 +949,11 @@ onUnmounted(() => {
         </div>
       </div>
     </Transition>
+    <SplashBriefing
+      :aberto="splashBriefingAberta"
+      :titulo-caso="casoDisqueteDourado.titulo"
+      :resumo-caso="casoDisqueteDourado.descricao"
+      @fechar="fecharBriefing"
+    />
   </div>
 </template>
