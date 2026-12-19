@@ -696,9 +696,13 @@ h1 {
 }
 
 .botao--sucesso {
-  background: var(--cor-sucesso);
-  border-color: var(--cor-sucesso);
+  background: #15803d;
+  border-color: #14532d;
   color: #ffffff;
+}
+
+.botao--sucesso:hover:not(:disabled) {
+  background: #166534;
 }
 
 .botao:disabled {
@@ -968,9 +972,54 @@ h1 {
 }
 
 .botao--proxima {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
   font-size: 1rem;
-  padding: 0.65rem 1.25rem;
-  box-shadow: 0 4px 12px rgba(22, 101, 52, 0.28);
+  font-weight: 700;
+  padding: 0.7rem 1.2rem;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+  border: 1px solid #14532d;
+  color: #ffffff;
+  box-shadow: 0 3px 0 #14532d, 0 8px 18px rgba(21, 128, 61, 0.28);
+  transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+}
+
+.botao--proxima:hover:not(:disabled) {
+  background: linear-gradient(180deg, #15803d 0%, #166534 100%);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 0 #14532d, 0 10px 20px rgba(21, 128, 61, 0.34);
+}
+
+.botao--proxima:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #14532d;
+}
+
+.botao--proxima__badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.2);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: #ffffff;
+}
+
+.botao--proxima__seta {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+
+.botao--proxima:hover:not(:disabled) .botao--proxima__seta {
+  transform: translateX(3px);
 }
 
 @media (max-width: 680px) {

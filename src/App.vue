@@ -535,10 +535,14 @@ onUnmounted(() => {
               <button
                 v-if="(feedbackAtual?.correta || missaoConcluida) && indiceProximaMissao"
                 type="button"
-                class="botao botao--sucesso botao--proxima"
+                class="botao botao--proxima"
                 @click="avancarProximaMissao"
               >
-                Próxima Missão ({{ indiceProximaMissao.id.toUpperCase() }}) →
+                <span>Próxima Missão</span>
+                <span class="botao--proxima__badge">{{ indiceProximaMissao.id.toUpperCase() }}</span>
+                <svg class="botao--proxima__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </button>
             </div>
 
