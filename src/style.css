@@ -819,6 +819,221 @@ h1 {
   gap: 0.85rem;
 }
 
+.painel-tabelas--gaveta {
+  display: flex;
+  flex-direction: column;
+  gap: 1.05rem;
+}
+
+.grupo-tabelas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.grupo-tabelas__titulo {
+  margin: 0;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cor-texto-suave);
+}
+
+.acordeao-tabela {
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-papel-alt);
+  overflow: hidden;
+}
+
+.acordeao-tabela--pendente {
+  border-style: dashed;
+  opacity: 0.85;
+}
+
+.acordeao-tabela__topo {
+  list-style: none;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.6rem 0.75rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background-color 0.15s ease;
+}
+
+.acordeao-tabela__topo::-webkit-details-marker {
+  display: none;
+}
+
+.acordeao-tabela__topo:hover {
+  background: rgba(128, 100, 65, 0.08);
+}
+
+.acordeao-tabela__ident {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+
+.nome-tabela {
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.94rem;
+  color: var(--cor-texto);
+}
+
+.meta-colunas {
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.7rem;
+  color: var(--cor-texto-suave);
+}
+
+.acordeao-tabela__corpo {
+  padding: 0 0.75rem 0.75rem;
+  border-top: 1px dashed var(--cor-borda);
+}
+
+.dicionario-colunas {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  margin-top: 0.6rem;
+}
+
+.coluna-linha {
+  padding: 0.35rem 0.5rem;
+  border-radius: 6px;
+  background: var(--cor-papel);
+  border: 1px solid var(--cor-borda);
+}
+
+.coluna-linha--chave {
+  border-left: 3px solid var(--cor-destaque);
+}
+
+.coluna-linha__cabecalho {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.coluna-nome {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.icone-chave {
+  font-size: 0.76rem;
+}
+
+.badge-tipo {
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 700;
+  padding: 0.08rem 0.38rem;
+  border-radius: 4px;
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  background: var(--cor-papel-alt);
+}
+
+.badge-tipo--int {
+  color: #1d4ed8;
+  border-color: rgba(29, 78, 216, 0.35);
+}
+
+.badge-tipo--text {
+  color: #15803d;
+  border-color: rgba(21, 128, 61, 0.35);
+}
+
+.coluna-desc {
+  margin: 0.15rem 0 0;
+  font-size: 0.78rem;
+  color: var(--cor-texto-suave);
+  line-height: 1.35;
+}
+
+.amostra-bloco {
+  margin-top: 0.65rem;
+}
+
+.amostra-rotulo {
+  display: inline-block;
+  margin-bottom: 0.25rem;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--cor-texto-suave);
+}
+
+.tabela-aviso {
+  margin: 0.55rem 0 0;
+  font-size: 0.82rem;
+  color: var(--cor-texto-suave);
+}
+
+.selo--protegida {
+  background: rgba(154, 52, 18, 0.1);
+  color: var(--cor-destaque);
+  border-color: rgba(154, 52, 18, 0.35);
+}
+
+.selo--caderno {
+  background: rgba(21, 128, 61, 0.12);
+  color: var(--cor-sucesso);
+  border-color: rgba(21, 128, 61, 0.35);
+}
+
+.tabela-mini thead th {
+  background: var(--cor-papel);
+  font-weight: 700;
+}
+
+.tabela-mini tbody tr:nth-child(even) {
+  background: rgba(128, 100, 65, 0.08);
+}
+
+:root[data-tema='escuro'] .badge-tipo--int {
+  color: #93c5fd;
+  border-color: rgba(147, 197, 253, 0.35);
+}
+
+:root[data-tema='escuro'] .badge-tipo--text {
+  color: #86efac;
+  border-color: rgba(134, 239, 172, 0.35);
+}
+
+:root[data-tema='escuro'] .tabela-mini tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema='claro']) .badge-tipo--int {
+    color: #93c5fd;
+    border-color: rgba(147, 197, 253, 0.35);
+  }
+
+  :root:not([data-tema='claro']) .badge-tipo--text {
+    color: #86efac;
+    border-color: rgba(134, 239, 172, 0.35);
+  }
+
+  :root:not([data-tema='claro']) .tabela-mini tbody tr:nth-child(even) {
+    background: rgba(255, 255, 255, 0.045);
+  }
+}
+
 .painel-tabelas h2 {
   grid-column: 1 / -1;
   font-size: 1.1rem;
