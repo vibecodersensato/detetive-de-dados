@@ -8,6 +8,14 @@ Um jogo educativo gratuito para aprender SQL na prática, sem precisar instalar 
 - **Quem já viu a teoria e quer praticar:** experimenta comandos à vontade em um espaço pronto, sem precisar criar tabelas ou inventar dados antes.
 - **Autores de casos novos:** podem criar e validar novas histórias em pacotes separados, sem alterar as regras do jogo.
 
+## Tecnologias
+
+- **Interface e build:** Vue.js (Composition API) com Vite e JavaScript
+- **Banco de dados no navegador:** SQLite em WebAssembly (`sql.js`), executado em Web Worker
+- **Navegação:** Vue Router em modo hash (`#`)
+- **Testes e qualidade:** Vitest e ESLint
+- **Publicação:** GitHub Actions e GitHub Pages (custo zero, sem servidor próprio)
+
 ## Este projeto foi criado com Urdume
 
 <a href="https://github.com/gustavoguanabara/urdume"><picture><source media="(prefers-color-scheme: dark)" srcset="urdume/imgs/urdume-flat-light.png"><img src="urdume/imgs/urdume-flat-dark.png" width="80" align="left" alt="Símbolo do Urdume"></picture></a>
