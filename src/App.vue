@@ -566,7 +566,7 @@ onUnmounted(() => {
           <circle cx="11" cy="13" r="2.5" />
           <path d="m13 15 2 2" />
         </svg>
-        <span>Missões do Caso</span>
+        <span>Missões</span>
         <span class="aba__badge">{{ missoesConcluidasCount }}/{{ totalMissoes }}</span>
       </button>
       <button
@@ -581,7 +581,7 @@ onUnmounted(() => {
           <circle cx="15.5" cy="14.5" r="1.5" />
           <path d="m9.8 10.6 4.4 2.8" stroke-dasharray="2 2" />
         </svg>
-        <span>Quadro de Pistas</span>
+        <span>Pistas</span>
         <span class="aba__badge">{{ quadroInvestigacao.nos.length - 1 }}</span>
         <span v-if="novaPistaDestaque" class="selo-nova-pista" aria-hidden="true">+1 pista!</span>
       </button>
@@ -596,7 +596,7 @@ onUnmounted(() => {
           <path d="M9 3h6M10 3v6l-4.5 7.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 9V3" />
           <path d="M8.5 14h7" />
         </svg>
-        <span>Bancada Livre</span>
+        <span>Bancada</span>
         <span v-if="!statusBancada.liberada" class="selo selo--neutro">bloqueada</span>
         <span v-else-if="bancadaRecemLiberada" class="selo-nova-pista selo-nova-pista--ouro" aria-hidden="true">Liberada!</span>
       </button>
