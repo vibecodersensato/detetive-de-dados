@@ -83,4 +83,26 @@ describe('persistência de soluções das missões', () => {
     expect(reiniciado.solucoesMissoes).toEqual({})
     expect(carregarProgresso(storage).progresso.solucoesMissoes).toEqual({})
   })
+
+  it('persiste preferencia de tema e normaliza valor invalido para auto', () => {
+    const storage = criarStorageMemoria()
+    const inicial = criarProgressoInicial()
+    expect(inicial.preferencias.tema).toBe('auto')
+
+    const escuro = { ...inicial, preferencias: { ...inicial.preferencias, tema: 'escuro' } }
+    salvarProgresso(escuro, storage)
+    expect(carregarProgresso(storage).progresso.preferencias.tema).toBe('escuro')
+
+    storage.setItem(
+      'detetive-de-dados:progresso',
+      JSON.stringify({
+        schemaVersion: 1,
+        casoAtual: 'disquete-dourado',
+        missaoAtual: 'm1',
+        missoesResolvidas: {},
+        preferencias: { tema: 'roxo-neon' },
+      }),
+    )
+    expect(carregarProgresso(storage).progresso.preferencias.tema).toBe('auto')
+  })
 })
