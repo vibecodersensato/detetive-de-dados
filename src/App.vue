@@ -234,6 +234,7 @@ function selecionarMissao(missaoId) {
     registrarTermosComoVistos()
   }
   missaoSelecionadaId.value = missaoId
+  abaAtiva.value = 'missoes'
   gavetaTabelasAberta.value = false
   gavetaMissoesAberta.value = false
   progresso.value = { ...progresso.value, missaoAtual: missaoId }
@@ -568,19 +569,18 @@ onUnmounted(() => {
       </section>
     </main>
 
-    <template v-if="abaAtiva === 'missoes'">
-      <div
-        v-if="gavetaMissoesAberta || gavetaTabelasAberta"
-        class="gaveta-backdrop"
-        @click="gavetaMissoesAberta = false; gavetaTabelasAberta = false"
-      />
+    <div
+      v-if="gavetaMissoesAberta || gavetaTabelasAberta"
+      class="gaveta-backdrop"
+      @click="gavetaMissoesAberta = false; gavetaTabelasAberta = false"
+    />
 
-      <aside
-        class="gaveta-conjunto gaveta-conjunto--esquerda"
-        :class="{ 'gaveta-conjunto--aberta': gavetaMissoesAberta }"
-        :aria-hidden="false"
-        aria-label="Capítulos e missões"
-      >
+    <aside
+      class="gaveta-conjunto gaveta-conjunto--esquerda"
+      :class="{ 'gaveta-conjunto--aberta': gavetaMissoesAberta }"
+      :aria-hidden="false"
+      aria-label="Capítulos e missões"
+    >
         <div class="gaveta-painel gaveta-painel--esquerda" :inert="!gavetaMissoesAberta ? '' : undefined">
           <div class="gaveta-tabelas__topo">
             <h2>Missões</h2>
@@ -672,6 +672,5 @@ onUnmounted(() => {
           <PainelTabelas :tabelas="tabelasParaPainel" />
         </div>
       </aside>
-    </template>
   </div>
 </template>
