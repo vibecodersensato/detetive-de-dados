@@ -33,6 +33,10 @@ export function obterStatusMissoes(caso, progresso) {
   })
 }
 
+export function missaoEstaTravada(statusMissao) {
+  return statusMissao === 'concluida'
+}
+
 export function tentarAbrirMissao(caso, progresso, missaoId) {
   const lista = obterStatusMissoes(caso, progresso)
   const indice = lista.findIndex((item) => item.id === missaoId)

@@ -9,7 +9,7 @@ import {
   salvarSolucaoMissao,
 } from './logic/progresso-storage.js'
 import { criarClienteSql } from './logic/sql-client.js'
-import { obterStatusMissoes, tentarAbrirMissao } from './logic/progressao-missoes.js'
+import { missaoEstaTravada, obterStatusMissoes, tentarAbrirMissao } from './logic/progressao-missoes.js'
 import { avaliarResultadoConsulta } from './logic/avaliador-sql.js'
 import { avaliarAcusacao } from './logic/acusacao.js'
 import { criarEstadoDicas } from './logic/dicas-missao.js'
@@ -46,6 +46,8 @@ const feedbackAtual = ref(null)
 const erroAtual = ref(null)
 const avisoProgresso = ref(null)
 const sqlRestaurado = ref('')
+const gavetaTabelasAberta = ref(false)
+const gavetaMissoesAberta = ref(false)
 const tentativasMissao = ref(0)
 const sugerirDica = ref(false)
 const dicasExibidas = ref([])
@@ -79,6 +81,12 @@ const missaoAtiva = computed(
   () => todasMissoes.value.find((m) => m.id === missaoSelecionadaId.value) || todasMissoes.value[0],
 )
 
+const statusMissaoAtiva = computed(() =>
+  statusMissoes.value.find((s) => s.id === missaoAtiva.value.id),
+)
+
+const missaoConcluida = computed(() => missaoEstaTravada(statusMissaoAtiva.value?.status))
+
 const indiceProximaMissao = computed(() => {
   const idx = todasMissoes.value.findIndex((m) => m.id === missaoAtiva.value.id)
   return idx >= 0 && idx + 1 < todasMissoes.value.length ? todasMissoes.value[idx + 1] : null
@@ -93,8 +101,6 @@ const termosDaMissao = computed(() => {
 })
 
 const movimentoReduzidoAtivo = computed(() => {
-  const pref = progresso.value.preferencias?.movimentoReduzido
-  if (typeof pref === 'boolean') return pref
   if (typeof window !== 'undefined' && window.matchMedia) {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   }
@@ -184,6 +190,26 @@ async function carregarMissaoNoMotor(missao) {
   const resp = await clienteSql.carregarMissao(casoDisqueteDourado, missao)
   if (resp.ok) {
     estadoMotor.value = 'pronto'
+    const statusAtual = obterStatusMissoes(casoDisqueteDourado, progresso.value).find((s) => s.id === missao.id)
+    if (missaoEstaTravada(statusAtual?.status) && solucaoSalva) {
+      const execSalva = await clienteSql.executar(solucaoSalva)
+      if (execSalva.ok) {
+        let resultadoSalvo = execSalva.resultado
+        if (missao.tipoValidacao === 'estado-tabela') {
+          const verif = await clienteSql.executar(missao.consultaVerificacao)
+          if (verif.ok) {
+            resultadoSalvo = verif.resultado
+          }
+        }
+        resultadoAtual.value = resultadoSalvo
+        const estrelasSalvas = statusAtual?.estrelas || 1
+        feedbackAtual.value = {
+          correta: true,
+          mensagem: `Missão concluída com ${estrelasSalvas} estrela(s). O resultado salvo está exibido abaixo.`,
+          detalhe: null,
+        }
+      }
+    }
     return
   }
   estadoMotor.value = 'erro'
@@ -201,6 +227,8 @@ function selecionarMissao(missaoId) {
     registrarTermosComoVistos()
   }
   missaoSelecionadaId.value = missaoId
+  gavetaTabelasAberta.value = false
+  gavetaMissoesAberta.value = false
   progresso.value = { ...progresso.value, missaoAtual: missaoId }
   persistir()
   carregarMissaoNoMotor(missaoAtiva.value)
@@ -226,7 +254,7 @@ function aoRevelarBlocosCap5() {
 }
 
 async function executarSql() {
-  if (estadoMotor.value !== 'pronto') return
+  if (estadoMotor.value !== 'pronto' || missaoConcluida.value) return
   erroAtual.value = null
   feedbackAtual.value = null
   resultadoAtual.value = null
@@ -303,16 +331,11 @@ async function executarSql() {
   }
 }
 
-function alternarMovimentoReduzido() {
-  const proximo = !movimentoReduzidoAtivo.value
-  progresso.value = {
-    ...progresso.value,
-    preferencias: {
-      ...progresso.value.preferencias,
-      movimentoReduzido: proximo,
-    },
+function aoPressionarTecla(event) {
+  if (event.key === 'Escape') {
+    if (gavetaTabelasAberta.value) gavetaTabelasAberta.value = false
+    if (gavetaMissoesAberta.value) gavetaMissoesAberta.value = false
   }
-  persistir()
 }
 
 function confirmarReinicio() {
@@ -340,9 +363,17 @@ onMounted(() => {
   }
   missaoSelecionadaId.value = progresso.value.missaoAtual || 'm1'
   carregarMissaoNoMotor(missaoAtiva.value)
+  if (typeof window !== 'undefined') {
+    window.addEventListener('keydown', aoPressionarTecla)
+  }
 })
 
-onUnmounted(() => clienteSql.encerrar())
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', aoPressionarTecla)
+  }
+  clienteSql.encerrar()
+})
 </script>
 
 <template>
@@ -360,14 +391,6 @@ onUnmounted(() => clienteSql.encerrar())
         <span class="placar-estrelas" aria-label="Total de estrelas">
           ★ {{ totalEstrelas.total }} / {{ totalEstrelas.maximo }}
         </span>
-        <button
-          type="button"
-          class="botao botao--secundario"
-          :aria-pressed="movimentoReduzidoAtivo"
-          @click="alternarMovimentoReduzido"
-        >
-          Movimento reduzido: {{ movimentoReduzidoAtivo ? 'Ativo' : 'Automático' }}
-        </button>
         <button type="button" class="botao botao--secundario" @click="confirmarReinicio">
           Recomeçar
         </button>
@@ -413,38 +436,7 @@ onUnmounted(() => clienteSql.encerrar())
 
     <BancadaLivre v-else-if="abaAtiva === 'bancada' && statusBancada.liberada" :caso="casoDisqueteDourado" />
 
-    <main v-else class="layout-jogo">
-      <aside class="coluna-missoes" aria-label="Capítulos e missões">
-        <section
-          v-for="capitulo in casoDisqueteDourado.capitulos"
-          :key="capitulo.id"
-          class="grupo-capitulo"
-        >
-          <h2>{{ capitulo.titulo }}</h2>
-          <div class="lista-missoes">
-            <button
-              v-for="missao in capitulo.missoes"
-              :key="missao.id"
-              type="button"
-              class="item-missao"
-              :class="[
-                `item-missao--${statusMissoes.find((s) => s.id === missao.id)?.status}`,
-                { 'item-missao--selecionada': missaoSelecionadaId === missao.id },
-              ]"
-              @click="selecionarMissao(missao.id)"
-            >
-              <span>{{ missao.id.toUpperCase() }}</span>
-              <span v-if="statusMissoes.find((s) => s.id === missao.id)?.status === 'concluida'">
-                {{ '★'.repeat(statusMissoes.find((s) => s.id === missao.id)?.estrelas || 0) }}
-              </span>
-              <span v-else-if="statusMissoes.find((s) => s.id === missao.id)?.status === 'bloqueada'">🔒</span>
-            </button>
-          </div>
-        </section>
-
-        <p v-if="avisoProgresso" class="aviso aviso--alerta" role="status">{{ avisoProgresso }}</p>
-      </aside>
-
+    <main v-else class="layout-jogo layout-jogo--foco">
       <section class="coluna-principal">
         <div class="ficha">
           <header class="missao-topo">
@@ -476,6 +468,7 @@ onUnmounted(() => clienteSql.encerrar())
               v-model="sqlAtual"
               :missao-id="missaoAtiva.id"
               :sql-restaurado="sqlRestaurado"
+              :bloqueado="missaoConcluida"
               :disponiveis="missaoAtiva.blocos?.disponiveis || []"
               :falsos="missaoAtiva.blocos?.falsos || []"
               :apoio="missaoAtiva.apoio"
@@ -484,6 +477,7 @@ onUnmounted(() => clienteSql.encerrar())
 
             <div class="acoes-missao">
               <button
+                v-if="!missaoConcluida"
                 type="button"
                 class="botao"
                 :disabled="estadoMotor !== 'pronto'"
@@ -493,6 +487,7 @@ onUnmounted(() => clienteSql.encerrar())
               </button>
 
               <button
+                v-if="!missaoConcluida"
                 type="button"
                 class="botao botao--secundario"
                 :disabled="restamDicas === 0"
@@ -502,7 +497,7 @@ onUnmounted(() => clienteSql.encerrar())
               </button>
 
               <button
-                v-if="feedbackAtual?.correta && indiceProximaMissao"
+                v-if="(feedbackAtual?.correta || missaoConcluida) && indiceProximaMissao"
                 type="button"
                 class="botao botao--sucesso"
                 @click="avancarProximaMissao"
@@ -530,9 +525,111 @@ onUnmounted(() => clienteSql.encerrar())
             <VisualizacaoComando :visualizacao="visualizacaoAtual" />
           </template>
         </div>
-
-        <PainelTabelas :tabelas="tabelasParaPainel" />
       </section>
     </main>
+
+    <template v-if="abaAtiva === 'missoes'">
+      <div
+        v-if="gavetaMissoesAberta || gavetaTabelasAberta"
+        class="gaveta-backdrop"
+        @click="gavetaMissoesAberta = false; gavetaTabelasAberta = false"
+      />
+
+      <aside
+        class="gaveta-conjunto gaveta-conjunto--esquerda"
+        :class="{ 'gaveta-conjunto--aberta': gavetaMissoesAberta }"
+        :aria-hidden="false"
+        aria-label="Capítulos e missões"
+      >
+        <div class="gaveta-painel gaveta-painel--esquerda" :inert="!gavetaMissoesAberta ? '' : undefined">
+          <div class="gaveta-tabelas__topo">
+            <h2>Missões</h2>
+            <button
+              type="button"
+              class="botao botao--secundario botao--compacto"
+              aria-label="Fechar lista de missões"
+              @click="gavetaMissoesAberta = false"
+            >
+              Fechar ×
+            </button>
+          </div>
+          <section
+            v-for="capitulo in casoDisqueteDourado.capitulos"
+            :key="capitulo.id"
+            class="grupo-capitulo"
+          >
+            <h3 class="titulo-capitulo-gaveta">{{ capitulo.titulo }}</h3>
+            <div class="lista-missoes">
+              <button
+                v-for="missao in capitulo.missoes"
+                :key="missao.id"
+                type="button"
+                class="item-missao"
+                :class="[
+                  `item-missao--${statusMissoes.find((s) => s.id === missao.id)?.status}`,
+                  { 'item-missao--selecionada': missaoSelecionadaId === missao.id },
+                ]"
+                @click="selecionarMissao(missao.id)"
+              >
+                <span>{{ missao.id.toUpperCase() }}</span>
+                <span v-if="statusMissoes.find((s) => s.id === missao.id)?.status === 'concluida'">
+                  {{ '★'.repeat(statusMissoes.find((s) => s.id === missao.id)?.estrelas || 0) }}
+                </span>
+                <span v-else-if="statusMissoes.find((s) => s.id === missao.id)?.status === 'bloqueada'">🔒</span>
+              </button>
+            </div>
+          </section>
+          <p v-if="avisoProgresso" class="aviso aviso--alerta" role="status">{{ avisoProgresso }}</p>
+        </div>
+
+        <button
+          type="button"
+          class="gaveta-aba gaveta-aba--esquerda"
+          :aria-expanded="gavetaMissoesAberta"
+          :aria-label="gavetaMissoesAberta ? 'Recolher gaveta de missões' : 'Abrir gaveta de missões'"
+          @click="gavetaMissoesAberta = !gavetaMissoesAberta; if (gavetaMissoesAberta) gavetaTabelasAberta = false"
+        >
+          <svg class="gaveta-aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+          </svg>
+          <span class="gaveta-aba__texto">Missões</span>
+        </button>
+      </aside>
+
+      <aside
+        class="gaveta-conjunto gaveta-conjunto--direita"
+        :class="{ 'gaveta-conjunto--aberta': gavetaTabelasAberta }"
+        aria-label="Tabelas do caso"
+      >
+        <button
+          type="button"
+          class="gaveta-aba gaveta-aba--direita"
+          :aria-expanded="gavetaTabelasAberta"
+          :aria-label="gavetaTabelasAberta ? 'Recolher gaveta de tabelas' : 'Abrir gaveta de tabelas'"
+          @click="gavetaTabelasAberta = !gavetaTabelasAberta; if (gavetaTabelasAberta) gavetaMissoesAberta = false"
+        >
+          <svg class="gaveta-aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 10h18M9 10v10" />
+          </svg>
+          <span class="gaveta-aba__texto">Tabelas</span>
+        </button>
+
+        <div class="gaveta-painel gaveta-painel--direita" :inert="!gavetaTabelasAberta ? '' : undefined">
+          <div class="gaveta-tabelas__topo">
+            <h2>Tabelas do caso</h2>
+            <button
+              type="button"
+              class="botao botao--secundario botao--compacto"
+              aria-label="Fechar tabelas do caso"
+              @click="gavetaTabelasAberta = false"
+            >
+              Fechar ×
+            </button>
+          </div>
+          <PainelTabelas :tabelas="tabelasParaPainel" />
+        </div>
+      </aside>
+    </template>
   </div>
 </template>

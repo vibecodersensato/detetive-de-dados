@@ -14,6 +14,7 @@ const props = defineProps({
   falsos: { type: Array, default: () => [] },
   apoio: { type: String, default: 'lacunas' },
   modelValue: { type: String, default: '' },
+  bloqueado: { type: Boolean, default: false },
 })
 
 const emit = defineEmits(['update:modelValue', 'revelar-blocos'])
@@ -139,6 +140,7 @@ function sincronizarSql() {
 }
 
 function adicionarBloco(item, event = null, indice = null) {
+  if (props.bloqueado) return
   const rectOrigem = event?.currentTarget?.getBoundingClientRect?.() || null
   const copia = [...blocosMontados.value]
   if (indice === null || indice < 0 || indice > copia.length) {
@@ -154,6 +156,7 @@ function adicionarBloco(item, event = null, indice = null) {
 }
 
 function removerBloco(indice, event = null) {
+  if (props.bloqueado) return
   const item = blocosMontados.value[indice]
   if (!item) return
   const rectOrigem = event?.currentTarget?.getBoundingClientRect?.() || null
@@ -165,6 +168,7 @@ function removerBloco(indice, event = null) {
 }
 
 function moverBloco(indice, direcao) {
+  if (props.bloqueado) return
   const destino = indice + direcao
   if (destino < 0 || destino >= blocosMontados.value.length) return
   const copia = [...blocosMontados.value]
@@ -175,6 +179,7 @@ function moverBloco(indice, direcao) {
 }
 
 function limparBlocos() {
+  if (props.bloqueado) return
   blocosMontados.value = []
   indiceDrop.value = null
   dragPayload.value = null
@@ -182,6 +187,7 @@ function limparBlocos() {
 }
 
 function aoArrastarBandeja(item, event) {
+  if (props.bloqueado) return
   dragPayload.value = { origem: 'bandeja', item, indiceOrigem: -1 }
   if (event?.dataTransfer) {
     event.dataTransfer.effectAllowed = 'move'
@@ -190,6 +196,7 @@ function aoArrastarBandeja(item, event) {
 }
 
 function aoArrastarMontado(item, indiceOrigem, event) {
+  if (props.bloqueado) return
   dragPayload.value = { origem: 'montado', item, indiceOrigem }
   if (event?.dataTransfer) {
     event.dataTransfer.effectAllowed = 'move'
@@ -198,7 +205,7 @@ function aoArrastarMontado(item, indiceOrigem, event) {
 }
 
 function aoArrastarSobreMontagem(event) {
-  if (!dragPayload.value || !zonaMontagemRef.value) return
+  if (props.bloqueado || !dragPayload.value || !zonaMontagemRef.value) return
   const elementos = Array.from(zonaMontagemRef.value.querySelectorAll('.bloco-montado'))
   const retangulos = elementos.map((el) => el.getBoundingClientRect())
   indiceDrop.value = calcularIndiceInsercao(retangulos, event.clientX, event.clientY)
@@ -213,6 +220,11 @@ function aoSairDaMontagem(event) {
 }
 
 function aoSoltarMontagem() {
+  if (props.bloqueado) {
+    dragPayload.value = null
+    indiceDrop.value = null
+    return
+  }
   const payload = dragPayload.value
   if (!payload) {
     indiceDrop.value = null
@@ -259,8 +271,12 @@ function revelarBlocosApoio() {
       </button>
     </div>
 
-    <div v-if="mostrarBlocos" class="blocos-container">
-      <div class="etiqueta-apoio">
+    <div v-if="bloqueado" class="aviso-travada" role="status">
+      Missão concluída — somente leitura. Recomece o jogo se quiser refazê-la.
+    </div>
+
+    <div v-if="mostrarBlocos" class="blocos-container" :class="{ 'blocos-container--bloqueado': bloqueado }">
+      <div v-if="!bloqueado" class="etiqueta-apoio">
         <span v-if="apoio === 'lacunas'">Modo guiado: clique, toque, arraste ou pressione Enter nos blocos na ordem certa.</span>
         <span v-else-if="apoio === 'blocos-com-falsos'">Atenção: existem blocos falsos que parecem servir, mas não fazem parte da resposta.</span>
         <span v-else>Use os blocos ou digite livremente abaixo.</span>
@@ -291,16 +307,17 @@ function revelarBlocosApoio() {
               type="button"
               class="bloco"
               :class="`bloco--${item.tipo}`"
-              draggable="true"
+              :draggable="!bloqueado"
+              :disabled="bloqueado"
               :data-bloco-montado-uid="item.uid"
-              :aria-label="`Remover bloco ${item.texto}`"
+              :aria-label="bloqueado ? `Bloco ${item.texto} (somente leitura)` : `Remover bloco ${item.texto}`"
               @dragstart="aoArrastarMontado(item, idx, $event)"
               @dragend="aoFinalizarArraste"
               @click="removerBloco(idx, $event)"
             >
-              {{ item.texto }} <span aria-hidden="true">×</span>
+              {{ item.texto }} <span v-if="!bloqueado" aria-hidden="true">×</span>
             </button>
-            <div class="controles-ordem">
+            <div v-if="!bloqueado" class="controles-ordem">
               <button
                 type="button"
                 class="botao-mini"
@@ -330,7 +347,7 @@ function revelarBlocosApoio() {
         />
       </div>
 
-      <div ref="bandejaRef" class="bandeja-blocos" role="region" aria-label="Blocos disponíveis">
+      <div v-if="!bloqueado" ref="bandejaRef" class="bandeja-blocos" role="region" aria-label="Blocos disponíveis">
         <button
           v-for="item in bandeja"
           :key="item.uid"
@@ -364,6 +381,8 @@ function revelarBlocosApoio() {
         rows="4"
         class="editor-sql"
         :value="modelValue"
+        :disabled="bloqueado"
+        :readonly="bloqueado"
         placeholder="Ex.: SELECT nome FROM pessoa;"
         @input="emit('update:modelValue', $event.target.value)"
       />
