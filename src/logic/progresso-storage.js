@@ -13,6 +13,7 @@ export function criarProgressoInicial(casoId = 'disquete-dourado', missaoInicial
     schemaVersion: SCHEMA_VERSION,
     casoAtual: casoId,
     missaoAtual: missaoInicial,
+    briefingVisto: false,
     missoesResolvidas: {},
     solucoesMissoes: {},
     preferencias: {
@@ -73,19 +74,26 @@ export function carregarProgresso(storage = obterStoragePadrao()) {
       }
     }
 
+    const missoesResolvidas = lido.missoesResolvidas && typeof lido.missoesResolvidas === 'object'
+      ? lido.missoesResolvidas
+      : {}
+    const temProgressoExistente = Object.keys(missoesResolvidas).length > 0 || (lido.missaoAtual && lido.missaoAtual !== 'm1')
+    const briefingVisto = typeof lido.briefingVisto === 'boolean'
+      ? lido.briefingVisto
+      : temProgressoExistente
+
     return {
       disponivel: true,
       aviso: null,
       progresso: {
         ...criarProgressoInicial(lido.casoAtual, lido.missaoAtual),
         ...lido,
+        briefingVisto,
         preferencias: {
           movimentoReduzido: lido.preferencias?.movimentoReduzido ?? null,
           tema: normalizarTema(lido.preferencias?.tema),
         },
-        missoesResolvidas: lido.missoesResolvidas && typeof lido.missoesResolvidas === 'object'
-          ? lido.missoesResolvidas
-          : {},
+        missoesResolvidas,
         solucoesMissoes: lido.solucoesMissoes && typeof lido.solucoesMissoes === 'object'
           ? lido.solucoesMissoes
           : {},
@@ -137,6 +145,17 @@ export function obterSolucaoMissao(progresso, missaoId) {
   }
   const valor = progresso.solucoesMissoes[missaoId]
   return typeof valor === 'string' ? valor : ''
+}
+
+export function marcarBriefingVisto(progresso) {
+  return {
+    ...progresso,
+    briefingVisto: true,
+  }
+}
+
+export function deveExibirBriefingInicial(progresso) {
+  return !progresso?.briefingVisto
 }
 
 export function reiniciarProgresso(storage = obterStoragePadrao()) {
