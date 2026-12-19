@@ -864,8 +864,9 @@ h1 {
 }
 
 .mural-cortica {
+  position: relative;
   margin-top: 1rem;
-  padding: 1.5rem 1.2rem;
+  padding: 2rem 1.4rem 2.2rem;
   border-radius: 12px;
   border: 6px solid #7c512a;
   background-color: #c69663;
@@ -876,6 +877,7 @@ h1 {
   background-size: 16px 16px, 24px 24px, 100% 100%;
   background-position: 0 0, 8px 12px, 0 0;
   box-shadow: inset 0 4px 18px rgba(45, 26, 10, 0.35);
+  overflow: hidden;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -888,15 +890,99 @@ h1 {
   }
 }
 
+.mural-fios-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.fio-vermelho-sombra {
+  fill: none;
+  stroke: rgba(30, 10, 5, 0.32);
+  stroke-width: 4;
+  stroke-linecap: round;
+  transform: translate(0px, 3px);
+}
+
+.fio-vermelho {
+  fill: none;
+  stroke: #b91c1c;
+  stroke-width: 2.8;
+  stroke-linecap: round;
+}
+
 .mural-nos {
+  position: relative;
+  z-index: 2;
   list-style: none;
   margin: 0 auto;
-  max-width: 720px;
+  max-width: 920px;
   padding: 0;
   display: flex;
   flex-direction: column;
   align-items: stretch;
-  gap: 0.2rem;
+  gap: 1.55rem;
+}
+
+.mural-item {
+  display: flex;
+  width: 100%;
+}
+
+.pos-esq {
+  justify-content: flex-start;
+  padding-left: 2%;
+}
+
+.pos-dir {
+  justify-content: flex-end;
+  padding-right: 4%;
+}
+
+.pos-centro-esq {
+  justify-content: flex-start;
+  padding-left: 22%;
+}
+
+.pos-dir-media {
+  justify-content: flex-end;
+  padding-right: 18%;
+}
+
+.pos-esq-media {
+  justify-content: flex-start;
+  padding-left: 10%;
+}
+
+.ficha-pista--compacta {
+  width: min(300px, 92%);
+  padding: 1.15rem 0.95rem 0.85rem;
+  font-size: 0.92rem;
+}
+
+.ficha-pista--compacta h3 {
+  font-size: 0.96rem;
+}
+
+.botao--proxima {
+  font-size: 1rem;
+  padding: 0.65rem 1.25rem;
+  box-shadow: 0 4px 12px rgba(22, 101, 52, 0.28);
+}
+
+@media (max-width: 680px) {
+  .pos-esq,
+  .pos-dir,
+  .pos-centro-esq,
+  .pos-dir-media,
+  .pos-esq-media {
+    justify-content: center;
+    padding-left: 0;
+    padding-right: 0;
+  }
 }
 
 .mural-item--impar .ficha-pista {

@@ -535,10 +535,10 @@ onUnmounted(() => {
               <button
                 v-if="(feedbackAtual?.correta || missaoConcluida) && indiceProximaMissao"
                 type="button"
-                class="botao botao--sucesso"
+                class="botao botao--sucesso botao--proxima"
                 @click="avancarProximaMissao"
               >
-                Próxima missão →
+                Próxima Missão ({{ indiceProximaMissao.id.toUpperCase() }}) →
               </button>
             </div>
 
