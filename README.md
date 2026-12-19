@@ -6,7 +6,7 @@
 
 Um jogo educativo gratuito para aprender SQL na prática, sem precisar instalar nem configurar ferramentas. Conduzido por um caso investigativo (**O sumiço do disquete dourado**), você avança do apoio guiado com blocos até a escrita livre de consultas, com explicação de erros em português simples, dicas progressivas, quadro de pistas e prática sem risco de estragar os dados.
 
-**Versão atual:** 1.0.0 · **[Jogar online (GitHub Pages)](https://vibecodersensato.github.io/detetive-de-dados/)**
+**Versão atual:** 1.1.0 · **[Jogar online (GitHub Pages)](https://vibecodersensato.github.io/detetive-de-dados/)**
 
 <p align="center">
   <img src="urdume/imgs/tela-principal.jpg" width="820" alt="Tela principal do Detetive de Dados mostrando os 5 capítulos, 20 missões, palavras SQL novas, blocos coloridos e tabelas do caso">
@@ -14,13 +14,13 @@ Um jogo educativo gratuito para aprender SQL na prática, sem precisar instalar 
 
 ## O que você pode fazer
 
-- **Investigar um caso completo em 5 capítulos e 20 missões** liberadas em ordem, com acusação final baseada em consulta SQL real.
-- **Consultar tabelas e explicações** (`pessoa`, `acesso`, `compra`) em português simples, além de usar o caderno do detetive (`suspeito` e `pista`).
-- **Montar comandos com blocos coloridos** por clique, toque, arraste ou teclado — evoluindo gradualmente até a digitação livre.
-- **Receber explicações claras de erro em português**, palavras SQL novas apresentadas na primeira aparição, até 2 dicas por missão e até 3 estrelas por desafio (máximo de 60).
-- **Visualizar o efeito de `WHERE` e `JOIN`** e acompanhar um **Quadro de Pistas** sem spoilers.
-- **Experimentar na Bancada Livre** (liberada ao concluir o Capítulo 1) em cópias desprotegidas das tabelas, sem afetar seu progresso.
-- **Salvar tudo localmente no navegador** (incluindo preferência de movimento reduzido), com opção de recomeçar do zero.
+- **Investigar um caso completo em 5 capítulos e 20 missões** liberadas em ordem, com diário/reflexão do detetive em cada missão e acusação final baseada em consulta SQL real.
+- **Consultar tabelas e explicações** (`pessoa`, `acesso`, `compra`) e o caderno do detetive (`suspeito` e `pista`) na gaveta lateral retrátil **Tabelas**, com acordeões animados e destaque para chaves de ligação.
+- **Montar comandos com blocos coloridos** embaralhados, com legenda de cores, animação de deslocamento ao clicar, cursor pontilhado ao arrastar entre blocos e suporte a teclado (`Ctrl+Enter` para executar).
+- **Receber explicações claras de erro em português**, dicas diferenciadas (*Conceito* / *Pista direta*), estrelas animadas ao concluir e missões finalizadas preservadas em modo somente leitura.
+- **Visualizar o efeito de `WHERE` e `JOIN`** e acompanhar o **Quadro de Pistas** em mural de cortiça com fios vermelhos sem spoilers.
+- **Experimentar na Bancada Livre** (liberada com aviso animado ao concluir o Capítulo 1), com exemplos por categoria, editor técnico SQLite, **Formatar SQL**, tempo de execução em `ms` e histórico da sessão.
+- **Salvar tudo localmente no navegador** (incluindo soluções aprovadas e tema **Auto / Claro / Escuro**), com opção de recomeçar do zero via confirmação.
 
 ## Para quem é
 
