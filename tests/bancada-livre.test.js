@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import initSqlJs from 'sql.js'
-import { bancadaLivreLiberada, criarCasoBancadaLivre } from '../src/logic/bancada-livre.js'
+import { bancadaLivreLiberada, criarCasoBancadaLivre, formatarSqlBasico } from '../src/logic/bancada-livre.js'
 import { criarSessaoSql } from '../src/logic/sql-core.js'
 import { casoDisqueteDourado } from '../src/casos/disquete-dourado/caso.js'
 
@@ -47,5 +47,14 @@ describe('Bancada livre', () => {
     expect(casoDisqueteDourado.tabelas[0].linhas[0].nome).toBe('Ada')
 
     sessao.fechar()
+  })
+
+  it('formata clausulas SQL principais em linhas separadas', () => {
+    const bruto = "SELECT p.nome FROM pessoa p JOIN acesso a ON a.pessoa_id = p.id WHERE a.sala = 'Cofre' AND a.hora > '21:00' ORDER BY a.hora;"
+    const formatado = formatarSqlBasico(bruto)
+    expect(formatado).toBe(
+      "SELECT p.nome\nFROM pessoa p\nJOIN acesso a ON a.pessoa_id = p.id\nWHERE a.sala = 'Cofre'\n  AND a.hora > '21:00'\nORDER BY a.hora;",
+    )
+    expect(formatarSqlBasico('   ')).toBe('')
   })
 })
