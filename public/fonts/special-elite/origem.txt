@@ -1,0 +1,6 @@
+Família: Special Elite
+Origem: Google Fonts (fonts.googleapis.com)
+Formato: woff2
+Pesos: 400
+Subconjuntos: latin-ext, latin
+Licença: LICENSE.txt
