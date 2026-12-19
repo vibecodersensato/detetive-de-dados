@@ -3,6 +3,8 @@ import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { casoDisqueteDourado } from './casos/disquete-dourado/caso.js'
 import {
   carregarProgresso,
+  deveExibirBriefingInicial,
+  marcarBriefingVisto,
   obterSolucaoMissao,
   reiniciarProgresso,
   salvarProgresso,
@@ -24,6 +26,7 @@ import TabelaResultado from './components/tabela-resultado.vue'
 import BancadaLivre from './components/bancada-livre.vue'
 import VisualizacaoComando from './components/visualizacao-comando.vue'
 import QuadroPistas from './components/quadro-pistas.vue'
+import SplashBriefing from './components/splash-briefing.vue'
 
 const abaAtiva = ref('missoes')
 const estadoMotor = ref('carregando')
@@ -49,6 +52,7 @@ const sqlRestaurado = ref('')
 const gavetaTabelasAberta = ref(false)
 const gavetaMissoesAberta = ref(false)
 const modalReinicioAberto = ref(false)
+const splashBriefingAberta = ref(false)
 const celebrarMissao = ref(false)
 const novaPistaDestaque = ref(false)
 const bancadaRecemLiberada = ref(false)
@@ -422,6 +426,10 @@ async function executarSql() {
 
 function aoPressionarTecla(event) {
   if (event.key === 'Escape') {
+    if (splashBriefingAberta.value) {
+      fecharBriefing()
+      return
+    }
     if (modalReinicioAberto.value) {
       modalReinicioAberto.value = false
       return
@@ -438,6 +446,18 @@ function aoPressionarTecla(event) {
   }
 }
 
+function abrirBriefing() {
+  splashBriefingAberta.value = true
+}
+
+function fecharBriefing() {
+  splashBriefingAberta.value = false
+  if (!progresso.value.briefingVisto) {
+    progresso.value = marcarBriefingVisto(progresso.value)
+    persistir()
+  }
+}
+
 function abrirModalReinicio() {
   modalReinicioAberto.value = true
 }
@@ -447,6 +467,7 @@ function executarReinicio() {
   progresso.value = { ...reiniciarProgresso(), termosVistos: [] }
   missaoSelecionadaId.value = 'm1'
   abaAtiva.value = 'missoes'
+  splashBriefingAberta.value = deveExibirBriefingInicial(progresso.value)
   carregarMissaoNoMotor(missaoAtiva.value)
 }
 
@@ -464,6 +485,7 @@ onMounted(() => {
     termosVistos: Array.isArray(estadoLocal.progresso.termosVistos) ? estadoLocal.progresso.termosVistos : [],
   }
   missaoSelecionadaId.value = progresso.value.missaoAtual || 'm1'
+  splashBriefingAberta.value = deveExibirBriefingInicial(progresso.value)
   carregarMissaoNoMotor(missaoAtiva.value)
   if (typeof window !== 'undefined') {
     window.addEventListener('keydown', aoPressionarTecla)
@@ -481,22 +503,28 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :inert="splashBriefingAberta || undefined">
     <header class="topo">
       <div class="marca">
         <img src="/logo.png" alt="Emblema do Detetive de Dados" class="logo" />
-        <div>
+        <div class="marca__texto">
           <h1>Detetive de Dados</h1>
-          <p class="subtitulo">{{ casoDisqueteDourado.titulo }}</p>
+          <p class="subtitulo">
+            <span class="subtitulo__tag">Caso 01</span>
+            <span>{{ casoDisqueteDourado.titulo }}</span>
+          </p>
         </div>
       </div>
 
       <div class="topo-acoes">
-        <span class="placar-estrelas" aria-label="Total de estrelas">
-          ★ {{ totalEstrelas.total }} / {{ totalEstrelas.maximo }}
+        <span class="placar-estrelas" :aria-label="`Total de estrelas: ${totalEstrelas.total} de ${totalEstrelas.maximo}`">
+          <span class="placar-estrelas__icone" aria-hidden="true">★</span>
+          <span>{{ totalEstrelas.total }}</span>
+          <span class="placar-estrelas__max">/ {{ totalEstrelas.maximo }}</span>
         </span>
 
-        <div class="seletor-tema" role="group" aria-label="Tema visual">
+        <div class="topo-controles">
+          <div class="seletor-tema" role="group" aria-label="Tema visual">
           <button
             type="button"
             class="seletor-tema__btn"
@@ -540,6 +568,21 @@ onUnmounted(() => {
         <button
           type="button"
           class="botao botao--secundario botao-icone-topo"
+          aria-label="Abrir briefing do caso"
+          title="Briefing do caso"
+          @click="abrirBriefing"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            <line x1="9" y1="7" x2="16" y2="7" />
+            <line x1="9" y1="11" x2="14" y2="11" />
+          </svg>
+        </button>
+
+        <button
+          type="button"
+          class="botao botao--secundario botao-icone-topo"
           aria-label="Recomeçar o jogo do zero"
           title="Recomeçar o jogo"
           @click="abrirModalReinicio"
@@ -549,6 +592,7 @@ onUnmounted(() => {
             <path d="M3 3v5h5" />
           </svg>
         </button>
+        </div>
       </div>
     </header>
 
@@ -559,6 +603,8 @@ onUnmounted(() => {
         type="button"
         class="aba"
         :class="{ 'aba--ativa': abaAtiva === 'missoes' }"
+        :aria-label="`Missões (${missoesConcluidasCount} de ${totalMissoes})`"
+        title="Missões"
         @click="abaAtiva = 'missoes'"
       >
         <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -566,13 +612,15 @@ onUnmounted(() => {
           <circle cx="11" cy="13" r="2.5" />
           <path d="m13 15 2 2" />
         </svg>
-        <span>Missões</span>
+        <span class="aba__rotulo">Missões</span>
         <span class="aba__badge">{{ missoesConcluidasCount }}/{{ totalMissoes }}</span>
       </button>
       <button
         type="button"
         class="aba"
         :class="{ 'aba--ativa': abaAtiva === 'quadro', 'aba--pulso-pista': novaPistaDestaque }"
+        :aria-label="`Pistas (${quadroInvestigacao.nos.length - 1})`"
+        title="Pistas"
         @click="abaAtiva = 'quadro'; novaPistaDestaque = false"
       >
         <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -581,7 +629,7 @@ onUnmounted(() => {
           <circle cx="15.5" cy="14.5" r="1.5" />
           <path d="m9.8 10.6 4.4 2.8" stroke-dasharray="2 2" />
         </svg>
-        <span>Pistas</span>
+        <span class="aba__rotulo">Pistas</span>
         <span class="aba__badge">{{ quadroInvestigacao.nos.length - 1 }}</span>
         <span v-if="novaPistaDestaque" class="selo-nova-pista" aria-hidden="true">+1 pista!</span>
       </button>
@@ -590,14 +638,26 @@ onUnmounted(() => {
         class="aba"
         :class="{ 'aba--ativa': abaAtiva === 'bancada', 'aba--bancada-liberada': bancadaRecemLiberada }"
         :disabled="!statusBancada.liberada"
+        :aria-label="statusBancada.liberada ? 'Bancada livre' : 'Bancada livre (bloqueada)'"
+        :title="statusBancada.liberada ? 'Bancada' : 'Bancada (bloqueada)'"
         @click="abaAtiva = 'bancada'; avisoBancadaLiberada = false"
       >
         <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 3h6M10 3v6l-4.5 7.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 9V3" />
           <path d="M8.5 14h7" />
         </svg>
-        <span>Bancada</span>
-        <span v-if="!statusBancada.liberada" class="selo selo--neutro">bloqueada</span>
+        <span class="aba__rotulo">Bancada</span>
+        <span
+          v-if="!statusBancada.liberada"
+          class="aba__cadeado"
+          title="Bloqueada — conclua o Capítulo 1 para liberar"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+        </span>
         <span v-else-if="bancadaRecemLiberada" class="selo-nova-pista selo-nova-pista--ouro" aria-hidden="true">Liberada!</span>
       </button>
     </nav>
@@ -912,5 +972,17 @@ onUnmounted(() => {
         </div>
       </div>
     </Transition>
+
+    <footer class="rodape-app">
+      <p>
+        Criado por <strong>Gustavo Guanabara</strong> · desenvolvido com <strong>Urdume</strong>
+      </p>
+    </footer>
   </div>
+  <SplashBriefing
+    :aberto="splashBriefingAberta"
+    :titulo-caso="casoDisqueteDourado.titulo"
+    :resumo-caso="casoDisqueteDourado.descricao"
+    @fechar="fecharBriefing"
+  />
 </template>
