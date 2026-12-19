@@ -8,6 +8,7 @@ export function criarProgressoInicial(casoId = 'disquete-dourado', missaoInicial
     casoAtual: casoId,
     missaoAtual: missaoInicial,
     missoesResolvidas: {},
+    solucoesMissoes: {},
     preferencias: {
       movimentoReduzido: null,
     },
@@ -77,6 +78,9 @@ export function carregarProgresso(storage = obterStoragePadrao()) {
         missoesResolvidas: lido.missoesResolvidas && typeof lido.missoesResolvidas === 'object'
           ? lido.missoesResolvidas
           : {},
+        solucoesMissoes: lido.solucoesMissoes && typeof lido.solucoesMissoes === 'object'
+          ? lido.solucoesMissoes
+          : {},
       },
     }
   } catch {
@@ -101,6 +105,30 @@ export function salvarProgresso(progresso, storage = obterStoragePadrao()) {
   } catch {
     return false
   }
+}
+
+export function salvarSolucaoMissao(progresso, missaoId, sql) {
+  if (!missaoId || typeof sql !== 'string') return progresso
+  const textoLimpo = sql.trim()
+  if (!textoLimpo) return progresso
+  const atuais = progresso?.solucoesMissoes && typeof progresso.solucoesMissoes === 'object'
+    ? progresso.solucoesMissoes
+    : {}
+  return {
+    ...progresso,
+    solucoesMissoes: {
+      ...atuais,
+      [missaoId]: textoLimpo,
+    },
+  }
+}
+
+export function obterSolucaoMissao(progresso, missaoId) {
+  if (!missaoId || !progresso?.solucoesMissoes || typeof progresso.solucoesMissoes !== 'object') {
+    return ''
+  }
+  const valor = progresso.solucoesMissoes[missaoId]
+  return typeof valor === 'string' ? valor : ''
 }
 
 export function reiniciarProgresso(storage = obterStoragePadrao()) {

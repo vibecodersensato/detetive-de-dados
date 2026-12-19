@@ -1,7 +1,13 @@
 <script setup>
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { casoDisqueteDourado } from './casos/disquete-dourado/caso.js'
-import { carregarProgresso, reiniciarProgresso, salvarProgresso } from './logic/progresso-storage.js'
+import {
+  carregarProgresso,
+  obterSolucaoMissao,
+  reiniciarProgresso,
+  salvarProgresso,
+  salvarSolucaoMissao,
+} from './logic/progresso-storage.js'
 import { criarClienteSql } from './logic/sql-client.js'
 import { obterStatusMissoes, tentarAbrirMissao } from './logic/progressao-missoes.js'
 import { avaliarResultadoConsulta } from './logic/avaliador-sql.js'
@@ -28,6 +34,7 @@ const progresso = ref({
   casoAtual: casoDisqueteDourado.id,
   missaoAtual: 'm1',
   missoesResolvidas: {},
+  solucoesMissoes: {},
   termosVistos: [],
   preferencias: { movimentoReduzido: null },
 })
@@ -38,6 +45,7 @@ const resultadoAtual = ref(null)
 const feedbackAtual = ref(null)
 const erroAtual = ref(null)
 const avisoProgresso = ref(null)
+const sqlRestaurado = ref('')
 const tentativasMissao = ref(0)
 const sugerirDica = ref(false)
 const dicasExibidas = ref([])
@@ -160,7 +168,9 @@ function registrarTermosComoVistos() {
 async function carregarMissaoNoMotor(missao) {
   estadoMotor.value = 'carregando'
   erroMotor.value = null
-  sqlAtual.value = ''
+  const solucaoSalva = obterSolucaoMissao(progresso.value, missao.id)
+  sqlRestaurado.value = solucaoSalva
+  sqlAtual.value = solucaoSalva
   resultadoAtual.value = null
   feedbackAtual.value = null
   erroAtual.value = null
@@ -272,6 +282,8 @@ async function executarSql() {
       usouDica: estadoDicas.usouDica(),
     })
     progresso.value = atualizarEstrelasNoProgresso(progresso.value, missaoAtiva.value.id, estrelasGanhas)
+    progresso.value = salvarSolucaoMissao(progresso.value, missaoAtiva.value.id, sqlAtual.value)
+    sqlRestaurado.value = sqlAtual.value.trim()
     registrarTermosComoVistos()
     persistir()
     feedbackAtual.value = {
@@ -320,6 +332,10 @@ onMounted(() => {
   }
   progresso.value = {
     ...estadoLocal.progresso,
+    solucoesMissoes:
+      estadoLocal.progresso.solucoesMissoes && typeof estadoLocal.progresso.solucoesMissoes === 'object'
+        ? estadoLocal.progresso.solucoesMissoes
+        : {},
     termosVistos: Array.isArray(estadoLocal.progresso.termosVistos) ? estadoLocal.progresso.termosVistos : [],
   }
   missaoSelecionadaId.value = progresso.value.missaoAtual || 'm1'
@@ -458,6 +474,8 @@ onUnmounted(() => clienteSql.encerrar())
           <template v-else>
             <BlocosSql
               v-model="sqlAtual"
+              :missao-id="missaoAtiva.id"
+              :sql-restaurado="sqlRestaurado"
               :disponiveis="missaoAtiva.blocos?.disponiveis || []"
               :falsos="missaoAtiva.blocos?.falsos || []"
               :apoio="missaoAtiva.apoio"
