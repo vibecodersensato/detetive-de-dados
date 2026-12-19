@@ -1231,8 +1231,228 @@ h1 {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.85rem;
+}
+
+.bancada-topo__selos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.45rem;
+}
+
+.selo--ambiente-seguro {
+  background: rgba(21, 128, 61, 0.14);
+  color: var(--cor-sucesso);
+  border-color: rgba(21, 128, 61, 0.4);
+}
+
+.botao-restaurar {
+  display: inline-flex;
   align-items: center;
-  gap: 0.8rem;
+  gap: 0.4rem;
+}
+
+.botao-restaurar svg {
+  width: 17px;
+  height: 17px;
+}
+
+.exemplos-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.6rem;
+  margin-top: 0.95rem;
+}
+
+.exemplos-grupo {
+  padding: 0.6rem 0.7rem;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-papel-alt);
+}
+
+.exemplos-grupo__titulo {
+  display: block;
+  margin-bottom: 0.4rem;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--cor-texto-suave);
+}
+
+.exemplos-grupo__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.exemplo-chip {
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-papel);
+  color: var(--cor-texto);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.15s ease;
+}
+
+.exemplo-chip:hover {
+  border-color: var(--cor-destaque);
+  color: var(--cor-destaque);
+  transform: translateY(-1px);
+}
+
+.editor-painel {
+  margin-top: 0.95rem;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid #44382d;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+}
+
+.editor-painel__barra {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.75rem;
+  background: #2b221a;
+  color: #e8dcc8;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.72rem;
+}
+
+.editor-painel__badge {
+  padding: 0.1rem 0.45rem;
+  border-radius: 4px;
+  background: #ea580c;
+  color: #ffffff;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.editor-painel__meta {
+  color: #d2c3ac;
+}
+
+.editor-sql--terminal {
+  display: block;
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  padding: 0.85rem 0.95rem;
+  background: #1f1914;
+  color: #f8f1e4;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.95rem;
+  line-height: 1.55;
+  resize: vertical;
+}
+
+.editor-sql--terminal:focus {
+  outline: 2px solid #ea580c;
+  outline-offset: -2px;
+}
+
+.resultado-barra__info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.resultado-tempo {
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.1rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(21, 128, 61, 0.12);
+  color: var(--cor-sucesso);
+  border: 1px solid rgba(21, 128, 61, 0.3);
+}
+
+.bancada-vazio {
+  margin-top: 1rem;
+  padding: 1.15rem 1.2rem;
+  border-radius: 10px;
+  border: 2px dashed var(--cor-borda);
+  background: var(--cor-papel-alt);
+  text-align: center;
+}
+
+.bancada-vazio p {
+  margin: 0.25rem 0 0;
+  color: var(--cor-texto-suave);
+  font-size: 0.92rem;
+}
+
+.historico-bancada__topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.historico-lista {
+  list-style: none;
+  margin: 0.35rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.historico-linha {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 18px 1fr auto;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.65rem;
+  border-radius: 8px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-papel-alt);
+  color: var(--cor-texto);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background-color 0.14s ease;
+}
+
+.historico-linha:hover {
+  border-color: var(--cor-destaque);
+  background: var(--cor-papel);
+}
+
+.historico-linha--ok .historico-status {
+  color: var(--cor-sucesso);
+  font-weight: 700;
+}
+
+.historico-linha--erro .historico-status {
+  color: var(--cor-erro-borda);
+  font-weight: 700;
+}
+
+.historico-sql {
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.78rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.historico-meta {
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.72rem;
+  color: var(--cor-texto-suave);
+  white-space: nowrap;
 }
 
 .movimento-reduzido *,

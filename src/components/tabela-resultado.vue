@@ -7,6 +7,7 @@ const props = defineProps({
   erro: { type: Object, default: null },
   sqlExecutado: { type: String, default: '' },
   estrelas: { type: Number, default: 0 },
+  tempoMs: { type: Number, default: null },
 })
 
 const copiado = ref(false)
@@ -91,7 +92,10 @@ async function copiarSql() {
 
     <div v-if="resultado && resultado.colunas?.length" class="resultado-tabela-wrap">
       <div class="resultado-barra">
-        <span class="resultado-contador">{{ textoContagem }}</span>
+        <div class="resultado-barra__info">
+          <span class="resultado-contador">{{ textoContagem }}</span>
+          <span v-if="tempoMs !== null" class="resultado-tempo">{{ tempoMs }} ms</span>
+        </div>
         <button
           v-if="sqlExecutado && sqlExecutado.trim()"
           type="button"
