@@ -51,36 +51,38 @@ function fechar() {
       @click.self="fechar"
     >
       <article class="splash-dossie">
-        <div class="splash-hero">
-          <img
-            :src="imagemSrc"
-            alt="Ilustração de um detetive de sobretudo e chapéu fedora examinando um disquete dourado com lupa em uma mesa iluminada, com pasta bordô e mural de cortiça ao fundo"
-            class="splash-hero__img"
-          />
-          <span class="splash-carimbo" aria-hidden="true">Dossiê · Caso 01</span>
-          <button
-            type="button"
-            class="splash-fechar"
-            aria-label="Fechar briefing"
-            title="Fechar (Esc)"
-            @click="fechar"
-          >
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-          </button>
+        <button
+          type="button"
+          class="splash-fechar"
+          aria-label="Fechar briefing"
+          title="Fechar (Esc)"
+          @click="fechar"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true">
+            <path d="M18 6 6 18M6 6l12 12" />
+          </svg>
+        </button>
+
+        <div class="splash-topo">
+          <div class="splash-hero">
+            <img
+              :src="imagemSrc"
+              alt="Ilustração de um detetive de sobretudo e chapéu fedora examinando um disquete dourado com lupa em uma mesa iluminada, com pasta bordô e mural de cortiça ao fundo"
+              class="splash-hero__img"
+            />
+            <span class="splash-carimbo" aria-hidden="true">Dossiê · Caso 01</span>
+          </div>
+
+          <div class="splash-intro">
+            <p class="splash-eyebrow">Briefing da investigação</p>
+            <h2 id="splash-titulo" class="splash-titulo">{{ tituloCaso }}</h2>
+            <p class="splash-historia">
+              {{ resumoCaso }}
+            </p>
+          </div>
         </div>
 
         <div class="splash-corpo">
-          <header class="splash-cabecalho">
-            <p class="splash-eyebrow">Briefing da investigação</p>
-            <h2 id="splash-titulo" class="splash-titulo">{{ tituloCaso }}</h2>
-          </header>
-
-          <p class="splash-historia">
-            {{ resumoCaso }}
-          </p>
-
           <div class="splash-passos" aria-label="Como desvendar o caso">
             <div class="splash-passo">
               <span class="splash-passo__num" aria-hidden="true">1</span>
@@ -139,7 +141,8 @@ function fechar() {
 }
 
 .splash-dossie {
-  width: min(740px, 100%);
+  position: relative;
+  width: min(960px, 100%);
   max-height: calc(100dvh - 1.5rem);
   display: flex;
   flex-direction: column;
@@ -152,13 +155,57 @@ function fechar() {
   box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
 }
 
+.splash-fechar {
+  position: absolute;
+  top: clamp(0.55rem, 1.4vw, 0.8rem);
+  right: clamp(0.55rem, 1.4vw, 0.85rem);
+  z-index: 3;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1.5px solid var(--cor-borda);
+  background: var(--cor-papel-alt);
+  color: var(--cor-texto);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, transform 140ms ease;
+}
+
+.splash-fechar svg {
+  width: 17px;
+  height: 17px;
+}
+
+.splash-fechar:hover {
+  background: var(--cor-destaque);
+  border-color: var(--cor-destaque);
+  color: #fff8f2;
+  transform: scale(1.06);
+}
+
+.splash-fechar:focus-visible {
+  outline: 3px solid var(--cor-destaque);
+  outline-offset: 2px;
+}
+
+.splash-topo {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: center;
+  padding: 1.15rem 1.25rem 0.9rem;
+}
+
 .splash-hero {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  flex-shrink: 0;
+  border-radius: 12px;
   overflow: hidden;
-  border-bottom: 3px solid var(--cor-destaque);
+  border: 2px solid var(--cor-borda);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.22);
   background: #241911;
 }
 
@@ -174,65 +221,26 @@ function fechar() {
 
 .splash-carimbo {
   position: absolute;
-  top: clamp(0.55rem, 1.6vw, 0.9rem);
-  left: clamp(0.6rem, 1.8vw, 1rem);
-  padding: 0.22rem 0.6rem;
+  top: 0.65rem;
+  left: 0.7rem;
+  padding: 0.2rem 0.56rem;
   border: 2px solid #f5c97a;
   border-radius: 4px;
   background: rgba(147, 0, 11, 0.92);
   color: #fff8f2;
   font-family: 'Special Elite', serif;
-  font-size: clamp(0.68rem, 1.5vw, 0.8rem);
+  font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transform: rotate(-2deg);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
-.splash-fechar {
-  position: absolute;
-  top: clamp(0.55rem, 1.6vw, 0.85rem);
-  right: clamp(0.6rem, 1.8vw, 0.9rem);
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 248, 242, 0.65);
-  background: rgba(24, 16, 10, 0.72);
-  color: #fff8f2;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease, transform 140ms ease;
-}
-
-.splash-fechar svg {
-  width: 18px;
-  height: 18px;
-}
-
-.splash-fechar:hover {
-  background: rgba(147, 0, 11, 0.92);
-  border-color: #fff8f2;
-  transform: scale(1.06);
-}
-
-.splash-fechar:focus-visible {
-  outline: 3px solid #f5c97a;
-  outline-offset: 2px;
-}
-
-.splash-corpo {
-  padding: clamp(0.95rem, 2.2vw, 1.25rem) clamp(1rem, 2.6vw, 1.35rem) clamp(1rem, 2.4vw, 1.3rem);
+.splash-intro {
   display: flex;
   flex-direction: column;
-  gap: clamp(0.75rem, 1.8vw, 1rem);
-}
-
-.splash-cabecalho {
-  display: flex;
-  flex-direction: column;
-  gap: 0.15rem;
+  gap: 0.55rem;
+  padding-right: 1.9rem;
 }
 
 .splash-eyebrow {
@@ -247,20 +255,27 @@ function fechar() {
 .splash-titulo {
   margin: 0;
   font-family: 'Special Elite', serif;
-  font-size: clamp(1.32rem, 3vw, 1.85rem);
+  font-size: clamp(1.38rem, 2.5vw, 1.9rem);
   line-height: 1.18;
   color: var(--cor-texto);
 }
 
 .splash-historia {
-  margin: 0;
+  margin: 0.15rem 0 0;
   padding: 0.78rem 0.95rem;
   background: var(--cor-papel-alt);
   border-left: 4px solid var(--cor-destaque);
   border-radius: 0 10px 10px 0;
-  font-size: clamp(0.94rem, 1.8vw, 1rem);
+  font-size: clamp(0.92rem, 1.45vw, 0.98rem);
   line-height: 1.5;
   color: var(--cor-texto);
+}
+
+.splash-corpo {
+  padding: 0 1.25rem 1.15rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
 }
 
 .splash-passos {
@@ -273,7 +288,7 @@ function fechar() {
   display: flex;
   gap: 0.6rem;
   align-items: flex-start;
-  padding: 0.72rem 0.8rem;
+  padding: 0.7rem 0.8rem;
   border: 1.5px solid var(--cor-borda);
   border-radius: 12px;
   background: var(--cor-papel-alt);
@@ -291,27 +306,27 @@ function fechar() {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-top: 0.08rem;
+  margin-top: 0.06rem;
 }
 
 .splash-passo h3 {
-  margin: 0 0 0.2rem;
+  margin: 0 0 0.18rem;
   font-size: 0.93rem;
   color: var(--cor-texto);
 }
 
 .splash-passo p {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   line-height: 1.38;
   color: var(--cor-texto-suave);
 }
 
 .splash-passo code {
   font-family: 'Spline Sans Mono', monospace;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   background: var(--cor-papel);
-  padding: 0.04rem 0.28rem;
+  padding: 0.03rem 0.26rem;
   border-radius: 4px;
   border: 1px solid var(--cor-borda);
   color: var(--cor-texto);
@@ -322,7 +337,7 @@ function fechar() {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.85rem;
+  gap: 0.8rem;
   padding-top: 0.65rem;
   border-top: 1.5px dashed var(--cor-borda);
 }
@@ -335,7 +350,7 @@ function fechar() {
 }
 
 .splash-cta {
-  padding: 0.65rem 1.3rem;
+  padding: 0.62rem 1.35rem;
   font-size: 0.98rem;
   font-weight: 700;
   letter-spacing: 0.01em;
@@ -362,36 +377,51 @@ function fechar() {
   transform: translateY(14px) scale(0.98);
 }
 
-/* Telas largas mas baixas (notebooks compactos): reduz largura do dossiê para manter a imagem 16:9 inteira sem corte */
-@media (min-width: 721px) and (max-height: 780px) {
+/* Telas maiores: sem barra de rolagem vertical */
+@media (min-width: 820px) and (min-height: 540px) {
   .splash-dossie {
-    width: min(620px, 100%);
-  }
-
-  .splash-corpo {
-    padding: 0.85rem 1.15rem 1rem;
-    gap: 0.68rem;
-  }
-
-  .splash-historia {
-    padding: 0.62rem 0.85rem;
-    font-size: 0.92rem;
-  }
-
-  .splash-passo {
-    padding: 0.58rem 0.68rem;
+    overflow: visible;
   }
 }
 
 /* Tablets em retrato e celulares */
-@media (max-width: 720px) {
+@media (max-width: 819px) {
   .splash-backdrop {
     align-items: flex-start;
   }
 
   .splash-dossie {
+    width: min(640px, 100%);
     max-height: calc(100dvh - 1.3rem);
     border-radius: 14px;
+  }
+
+  .splash-fechar {
+    background: rgba(24, 16, 10, 0.72);
+    border-color: rgba(255, 248, 242, 0.65);
+    color: #fff8f2;
+  }
+
+  .splash-topo {
+    grid-template-columns: 1fr;
+    gap: 0.85rem;
+    padding: 0;
+  }
+
+  .splash-hero {
+    border-radius: 12px 12px 0 0;
+    border: 0;
+    border-bottom: 3px solid var(--cor-destaque);
+    box-shadow: none;
+  }
+
+  .splash-intro {
+    padding: 0 1rem;
+  }
+
+  .splash-corpo {
+    padding: 0.75rem 1rem 1rem;
+    gap: 0.75rem;
   }
 
   .splash-passos {
@@ -402,7 +432,7 @@ function fechar() {
   .splash-rodape {
     flex-direction: column;
     align-items: stretch;
-    gap: 0.7rem;
+    gap: 0.65rem;
   }
 
   .splash-nota {
