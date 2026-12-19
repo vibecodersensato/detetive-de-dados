@@ -596,6 +596,8 @@ onUnmounted(() => {
         type="button"
         class="aba"
         :class="{ 'aba--ativa': abaAtiva === 'missoes' }"
+        :aria-label="`Missões (${missoesConcluidasCount} de ${totalMissoes})`"
+        title="Missões"
         @click="abaAtiva = 'missoes'"
       >
         <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -603,13 +605,15 @@ onUnmounted(() => {
           <circle cx="11" cy="13" r="2.5" />
           <path d="m13 15 2 2" />
         </svg>
-        <span>Missões</span>
+        <span class="aba__rotulo">Missões</span>
         <span class="aba__badge">{{ missoesConcluidasCount }}/{{ totalMissoes }}</span>
       </button>
       <button
         type="button"
         class="aba"
         :class="{ 'aba--ativa': abaAtiva === 'quadro', 'aba--pulso-pista': novaPistaDestaque }"
+        :aria-label="`Pistas (${quadroInvestigacao.nos.length - 1})`"
+        title="Pistas"
         @click="abaAtiva = 'quadro'; novaPistaDestaque = false"
       >
         <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -618,7 +622,7 @@ onUnmounted(() => {
           <circle cx="15.5" cy="14.5" r="1.5" />
           <path d="m9.8 10.6 4.4 2.8" stroke-dasharray="2 2" />
         </svg>
-        <span>Pistas</span>
+        <span class="aba__rotulo">Pistas</span>
         <span class="aba__badge">{{ quadroInvestigacao.nos.length - 1 }}</span>
         <span v-if="novaPistaDestaque" class="selo-nova-pista" aria-hidden="true">+1 pista!</span>
       </button>
@@ -627,14 +631,16 @@ onUnmounted(() => {
         class="aba"
         :class="{ 'aba--ativa': abaAtiva === 'bancada', 'aba--bancada-liberada': bancadaRecemLiberada }"
         :disabled="!statusBancada.liberada"
+        :aria-label="statusBancada.liberada ? 'Bancada livre' : 'Bancada livre (bloqueada)'"
+        :title="statusBancada.liberada ? 'Bancada' : 'Bancada (bloqueada)'"
         @click="abaAtiva = 'bancada'; avisoBancadaLiberada = false"
       >
         <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 3h6M10 3v6l-4.5 7.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 9V3" />
           <path d="M8.5 14h7" />
         </svg>
-        <span>Bancada</span>
-        <span v-if="!statusBancada.liberada" class="selo selo--neutro">bloqueada</span>
+        <span class="aba__rotulo">Bancada</span>
+        <span v-if="!statusBancada.liberada" class="selo selo--neutro aba__bloqueio">bloqueada</span>
         <span v-else-if="bancadaRecemLiberada" class="selo-nova-pista selo-nova-pista--ouro" aria-hidden="true">Liberada!</span>
       </button>
     </nav>

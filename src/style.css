@@ -133,7 +133,7 @@ h1 {
 
 .abas {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 0.45rem;
   margin-top: 1.05rem;
   border-bottom: 2px solid var(--cor-borda);
@@ -144,6 +144,7 @@ h1 {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 0.45rem;
   padding: 0.65rem 1.05rem;
   border-radius: 10px 10px 0 0;
@@ -154,8 +155,40 @@ h1 {
   font-family: inherit;
   font-size: 0.95rem;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
   transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
+}
+
+@media (max-width: 560px) {
+  .abas {
+    gap: 0.35rem;
+  }
+
+  .aba {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 0.6rem 0.5rem;
+    gap: 0.35rem;
+  }
+
+  .aba--ativa {
+    padding-bottom: calc(0.6rem + 2px);
+  }
+
+  .aba__rotulo {
+    display: none;
+  }
+
+  .aba__icone {
+    width: 20px;
+    height: 20px;
+  }
+
+  .aba__bloqueio {
+    font-size: 0.68rem;
+    padding: 0.08rem 0.38rem;
+  }
 }
 
 .aba:hover:not(:disabled) {
