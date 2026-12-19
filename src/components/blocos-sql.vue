@@ -282,6 +282,13 @@ function revelarBlocosApoio() {
         <span v-else>Use os blocos ou digite livremente abaixo.</span>
       </div>
 
+      <div class="legenda-blocos" aria-label="Legenda de cores dos blocos SQL">
+        <span class="legenda-item"><span class="legenda-cor bloco--comando" aria-hidden="true" />Comando</span>
+        <span class="legenda-item"><span class="legenda-cor bloco--tabela" aria-hidden="true" />Tabela</span>
+        <span class="legenda-item"><span class="legenda-cor bloco--coluna" aria-hidden="true" />Coluna</span>
+        <span class="legenda-item"><span class="legenda-cor bloco--condicao" aria-hidden="true" />Condição / valor</span>
+      </div>
+
       <div
         ref="zonaMontagemRef"
         class="zona-montagem"
