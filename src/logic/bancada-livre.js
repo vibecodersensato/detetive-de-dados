@@ -20,6 +20,19 @@ export function bancadaLivreLiberada(caso, progresso) {
   }
 }
 
+export function formatarSqlBasico(sql = '') {
+  const limpo = String(sql || '').replace(/\s+/g, ' ').trim()
+  if (!limpo) return ''
+
+  return limpo
+    .replace(
+      /\s+(FROM|WHERE|INNER JOIN|LEFT JOIN|RIGHT JOIN|JOIN|GROUP BY|HAVING|ORDER BY|LIMIT|SET|VALUES)\b/gi,
+      '\n$1',
+    )
+    .replace(/\s+(AND|OR)\b/gi, '\n  $1')
+    .trim()
+}
+
 export function criarCasoBancadaLivre(caso) {
   return {
     ...caso,
