@@ -1,6 +1,22 @@
+<p align="center">
+  <img src="public/logo.png" width="140" alt="Logo do Detetive de Dados">
+</p>
+
 # Detetive de Dados
 
-Um jogo educativo gratuito para aprender SQL na prática, sem precisar instalar nem configurar ferramentas. Conduzido por um caso investigativo, você avança do apoio guiado com blocos até a escrita livre de consultas, com explicação de erros em português simples e prática sem risco de estragar os dados.
+Um jogo educativo gratuito para aprender SQL na prática, sem precisar instalar nem configurar ferramentas. Conduzido por um caso investigativo (**O sumiço do disquete dourado**), você avança do apoio guiado com blocos até a escrita livre de consultas, com explicação de erros em português simples, dicas progressivas, quadro de pistas e prática sem risco de estragar os dados.
+
+**Versão atual:** 1.0.0
+
+## O que você pode fazer
+
+- **Investigar um caso completo em 5 capítulos e 20 missões** liberadas em ordem, com acusação final baseada em consulta SQL real.
+- **Consultar tabelas e explicações** (`pessoa`, `acesso`, `compra`) em português simples, além de usar o caderno do detetive (`suspeito` e `pista`).
+- **Montar comandos com blocos coloridos** por clique, toque, arraste ou teclado — evoluindo gradualmente até a digitação livre.
+- **Receber explicações claras de erro em português**, palavras SQL novas apresentadas na primeira aparição, até 2 dicas por missão e até 3 estrelas por desafio (máximo de 60).
+- **Visualizar o efeito de `WHERE` e `JOIN`** e acompanhar um **Quadro de Pistas** sem spoilers.
+- **Experimentar na Bancada Livre** (liberada ao concluir o Capítulo 1) em cópias desprotegidas das tabelas, sem afetar seu progresso.
+- **Salvar tudo localmente no navegador** (incluindo preferência de movimento reduzido), com opção de recomeçar do zero.
 
 ## Para quem é
 
@@ -12,9 +28,41 @@ Um jogo educativo gratuito para aprender SQL na prática, sem precisar instalar 
 
 - **Interface e build:** Vue.js (Composition API) com Vite e JavaScript
 - **Banco de dados no navegador:** SQLite em WebAssembly (`sql.js`), executado em Web Worker
-- **Navegação:** Vue Router em modo hash (`#`)
 - **Testes e qualidade:** Vitest e ESLint
 - **Publicação:** GitHub Actions e GitHub Pages (custo zero, sem servidor próprio)
+
+## Como rodar localmente
+
+```bash
+npm install
+npm run dev
+```
+
+Outros comandos úteis:
+
+```bash
+npm run test:unit   # roda os testes automatizados (inclui todas as 20 missões do Caso 1)
+npm run lint        # verifica padrões de código
+npm run build       # gera a versão otimizada em dist/
+npm run preview     # testa localmente o build de produção
+```
+
+## Estrutura do projeto
+
+```text
+.github/workflows/deploy.yml   # publicação automática no GitHub Pages
+public/                        # logo e fontes locais (woff2)
+src/
+  App.vue                      # interface principal (Missões, Quadro de Pistas e Bancada Livre)
+  main.js                      # ponto de entrada
+  style.css                    # estilos com temas claro/escuro e movimento reduzido
+  casos/                       # pacotes de casos separados das regras do jogo
+    disquete-dourado/          # Caso 1 completo (5 capítulos e 20 missões)
+    caso-exemplo/              # pacote mínimo de referência
+  components/                  # blocos SQL, tabelas, resultado, bancada, visualização e quadro
+  logic/                       # motor SQLite, proteção, timeout, avaliação, dicas, estrelas e glossário
+tests/                         # testes unitários e validação automática das missões
+```
 
 ## Este projeto foi criado com Urdume
 
