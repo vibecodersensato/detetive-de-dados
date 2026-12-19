@@ -252,6 +252,24 @@ h1 {
   transition: background-color 0.18s ease, color 0.18s ease, transform 0.18s ease;
 }
 
+.aba__cadeado {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--cor-fundo);
+  border: 1px solid var(--cor-borda);
+  color: var(--cor-texto-suave);
+  flex-shrink: 0;
+}
+
+.aba__cadeado svg {
+  width: 13px;
+  height: 13px;
+}
+
 @media (max-width: 560px) {
   .abas {
     gap: 0.35rem;
@@ -275,11 +293,6 @@ h1 {
   .aba__icone {
     width: 20px;
     height: 20px;
-  }
-
-  .aba__bloqueio {
-    font-size: 0.68rem;
-    padding: 0.08rem 0.38rem;
   }
 }
 

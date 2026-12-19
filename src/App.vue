@@ -647,7 +647,17 @@ onUnmounted(() => {
           <path d="M8.5 14h7" />
         </svg>
         <span class="aba__rotulo">Bancada</span>
-        <span v-if="!statusBancada.liberada" class="selo selo--neutro aba__bloqueio">bloqueada</span>
+        <span
+          v-if="!statusBancada.liberada"
+          class="aba__cadeado"
+          title="Bloqueada — conclua o Capítulo 1 para liberar"
+          aria-hidden="true"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="11" width="14" height="10" rx="2" />
+            <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+          </svg>
+        </span>
         <span v-else-if="bancadaRecemLiberada" class="selo-nova-pista selo-nova-pista--ouro" aria-hidden="true">Liberada!</span>
       </button>
     </nav>
