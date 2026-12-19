@@ -2,6 +2,19 @@
 
 Todas as mudanças relevantes deste projeto são registradas neste arquivo.
 
+## [1.2.0] - 2026-12-19
+
+### Adicionado
+- **Splash screen de briefing do caso** em estilo dossiê, com ilustração personalizada do detetive e do disquete dourado, resumo da história, 3 passos de como investigar com SQL e botão **Iniciar investigação**. Aparece na primeira visita e ao reiniciar o jogo, sem fechar sozinha, com fechamento por botão, tecla `Esc` ou clique fora.
+- **Ícone discreto de briefing** no cabeçalho para reabrir o dossiê inicial a qualquer momento sem alterar o progresso.
+- **Rodapé institucional** creditando o autor (**Gustavo Guanabara**) e o uso do **Urdume**.
+
+### Alterado
+- Cabeçalho principal redesenhado em cartão de dossiê com selo **Caso 01**, placar de estrelas dourado e controles agrupados (com layout adaptado para telas menores).
+- Splash screen responsiva em 2 colunas no desktop (mantendo a imagem `16:9` inteira sem barra de rolagem), compacta com botão fixo no celular e sobreposta acima das gavetas laterais com fundo escurecido e bloqueado (`inert`).
+- Abas principais (**Missões**, **Pistas**, **Bancada**) sempre em uma única linha; em telas muito pequenas exibem apenas ícones e selos numéricos.
+- Na aba **Bancada**, o selo de texto `"bloqueada"` foi substituído por um ícone circular de cadeado.
+
 ## [1.1.1] - 2026-12-19
 
 ### Alterado
