@@ -343,6 +343,13 @@ function aoPressionarTecla(event) {
   if (event.key === 'Escape') {
     if (gavetaTabelasAberta.value) gavetaTabelasAberta.value = false
     if (gavetaMissoesAberta.value) gavetaMissoesAberta.value = false
+    return
+  }
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter' && abaAtiva.value === 'missoes') {
+    if (!missaoConcluida.value && estadoMotor.value === 'pronto') {
+      event.preventDefault()
+      executarSql()
+    }
   }
 }
 
@@ -518,9 +525,11 @@ onUnmounted(() => {
                 type="button"
                 class="botao"
                 :disabled="estadoMotor !== 'pronto'"
+                title="Atalho: Ctrl+Enter (ou Cmd+Enter)"
                 @click="executarSql"
               >
                 {{ missaoAtiva.tipoValidacao === 'acusacao' ? 'Confirmar acusação' : 'Executar SQL' }}
+                <span class="atalho-botao" aria-hidden="true">Ctrl+↵</span>
               </button>
 
               <button
@@ -551,16 +560,26 @@ onUnmounted(() => {
               Você tentou 3 vezes seguidas — que tal abrir uma dica para ajudar a destravar?
             </div>
 
-            <div v-if="dicasExibidas.length > 0" class="dicas-lista">
-              <p v-for="(dica, i) in dicasExibidas" :key="i" class="dica-item">
-                <strong>Dica {{ i + 1 }}:</strong> {{ dica }}
-              </p>
+            <div v-if="dicasExibidas.length > 0" class="dicas-lista" aria-label="Dicas abertas">
+              <article
+                v-for="(dica, i) in dicasExibidas"
+                :key="i"
+                class="dica-card"
+                :class="i === 0 ? 'dica-card--conceito' : 'dica-card--direta'"
+              >
+                <span class="dica-card__etiqueta">
+                  Dica {{ i + 1 }} · {{ i === 0 ? 'Conceito' : 'Pista direta' }}
+                </span>
+                <p class="dica-item">{{ dica }}</p>
+              </article>
             </div>
 
             <TabelaResultado
               :resultado="resultadoAtual"
               :feedback="feedbackAtual"
               :erro="erroAtual"
+              :sql-executado="sqlAtual"
+              :estrelas="statusMissaoAtiva?.estrelas || 0"
             />
 
             <VisualizacaoComando :visualizacao="visualizacaoAtual" />
