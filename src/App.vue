@@ -503,7 +503,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="app-shell">
+  <div class="app-shell" :inert="splashBriefingAberta || undefined">
     <header class="topo">
       <div class="marca">
         <img src="/logo.png" alt="Emblema do Detetive de Dados" class="logo" />
@@ -949,11 +949,11 @@ onUnmounted(() => {
         </div>
       </div>
     </Transition>
-    <SplashBriefing
-      :aberto="splashBriefingAberta"
-      :titulo-caso="casoDisqueteDourado.titulo"
-      :resumo-caso="casoDisqueteDourado.descricao"
-      @fechar="fecharBriefing"
-    />
   </div>
+  <SplashBriefing
+    :aberto="splashBriefingAberta"
+    :titulo-caso="casoDisqueteDourado.titulo"
+    :resumo-caso="casoDisqueteDourado.descricao"
+    @fechar="fecharBriefing"
+  />
 </template>

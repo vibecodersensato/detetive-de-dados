@@ -41,15 +41,16 @@ function fechar() {
 </script>
 
 <template>
-  <Transition name="splash-fade">
-    <div
-      v-if="aberto"
-      class="splash-backdrop"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="splash-titulo"
-      @click.self="fechar"
-    >
+  <Teleport to="body">
+    <Transition name="splash-fade">
+      <div
+        v-if="aberto"
+        class="splash-backdrop"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="splash-titulo"
+        @click.self="fechar"
+      >
       <article class="splash-dossie">
         <button
           type="button"
@@ -124,19 +125,21 @@ function fechar() {
       </article>
     </div>
   </Transition>
+  </Teleport>
 </template>
 
 <style scoped>
 .splash-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 90;
+  z-index: 10000;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: clamp(0.65rem, 2.2vw, 1.5rem);
-  background: rgba(24, 16, 10, 0.74);
-  backdrop-filter: blur(4px);
+  background: rgba(16, 10, 6, 0.78);
+  backdrop-filter: blur(5px);
+  pointer-events: auto;
   overflow-y: auto;
 }
 
