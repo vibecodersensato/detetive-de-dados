@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { obterStatusMissoes, tentarAbrirMissao } from '../src/logic/progressao-missoes.js'
+import { missaoEstaTravada, obterStatusMissoes, tentarAbrirMissao } from '../src/logic/progressao-missoes.js'
 import { casoDisqueteDourado } from '../src/casos/disquete-dourado/caso.js'
 
 describe('Progressão sequencial das missões', () => {
@@ -28,5 +28,11 @@ describe('Progressão sequencial das missões', () => {
     const tentativa = tentarAbrirMissao(casoDisqueteDourado, progresso, 'm3')
     expect(tentativa.permitido).toBe(false)
     expect(tentativa.motivo).toContain('anterior')
+  })
+
+  it('trava missao concluida em modo somente leitura', () => {
+    expect(missaoEstaTravada('concluida')).toBe(true)
+    expect(missaoEstaTravada('liberada')).toBe(false)
+    expect(missaoEstaTravada('bloqueada')).toBe(false)
   })
 })
