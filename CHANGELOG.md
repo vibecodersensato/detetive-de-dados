@@ -2,6 +2,12 @@
 
 Todas as mudanças relevantes deste projeto são registradas neste arquivo.
 
+## [1.1.1] - 2026-12-19
+
+### Alterado
+- Rótulos das três abas principais encurtados para **Missões**, **Pistas** e **Bancada** para melhor aproveitamento de espaço.
+- Print da tela principal atualizado no README com o novo visual da interface.
+
 ## [1.1.0] - 2026-12-19
 
 ### Adicionado
