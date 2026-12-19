@@ -507,18 +507,24 @@ onUnmounted(() => {
     <header class="topo">
       <div class="marca">
         <img src="/logo.png" alt="Emblema do Detetive de Dados" class="logo" />
-        <div>
+        <div class="marca__texto">
           <h1>Detetive de Dados</h1>
-          <p class="subtitulo">{{ casoDisqueteDourado.titulo }}</p>
+          <p class="subtitulo">
+            <span class="subtitulo__tag">Caso 01</span>
+            <span>{{ casoDisqueteDourado.titulo }}</span>
+          </p>
         </div>
       </div>
 
       <div class="topo-acoes">
-        <span class="placar-estrelas" aria-label="Total de estrelas">
-          ★ {{ totalEstrelas.total }} / {{ totalEstrelas.maximo }}
+        <span class="placar-estrelas" :aria-label="`Total de estrelas: ${totalEstrelas.total} de ${totalEstrelas.maximo}`">
+          <span class="placar-estrelas__icone" aria-hidden="true">★</span>
+          <span>{{ totalEstrelas.total }}</span>
+          <span class="placar-estrelas__max">/ {{ totalEstrelas.maximo }}</span>
         </span>
 
-        <div class="seletor-tema" role="group" aria-label="Tema visual">
+        <div class="topo-controles">
+          <div class="seletor-tema" role="group" aria-label="Tema visual">
           <button
             type="button"
             class="seletor-tema__btn"
@@ -586,6 +592,7 @@ onUnmounted(() => {
             <path d="M3 3v5h5" />
           </svg>
         </button>
+        </div>
       </div>
     </header>
 
@@ -955,6 +962,12 @@ onUnmounted(() => {
         </div>
       </div>
     </Transition>
+
+    <footer class="rodape-app">
+      <p>
+        Criado por <strong>Gustavo Guanabara</strong> · desenvolvido com <strong>Urdume</strong>
+      </p>
+    </footer>
   </div>
   <SplashBriefing
     :aberto="splashBriefingAberta"
