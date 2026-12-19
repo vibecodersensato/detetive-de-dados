@@ -9,7 +9,7 @@ import {
   salvarSolucaoMissao,
 } from './logic/progresso-storage.js'
 import { criarClienteSql } from './logic/sql-client.js'
-import { obterStatusMissoes, tentarAbrirMissao } from './logic/progressao-missoes.js'
+import { missaoEstaTravada, obterStatusMissoes, tentarAbrirMissao } from './logic/progressao-missoes.js'
 import { avaliarResultadoConsulta } from './logic/avaliador-sql.js'
 import { avaliarAcusacao } from './logic/acusacao.js'
 import { criarEstadoDicas } from './logic/dicas-missao.js'
@@ -46,6 +46,7 @@ const feedbackAtual = ref(null)
 const erroAtual = ref(null)
 const avisoProgresso = ref(null)
 const sqlRestaurado = ref('')
+const gavetaTabelasAberta = ref(false)
 const tentativasMissao = ref(0)
 const sugerirDica = ref(false)
 const dicasExibidas = ref([])
@@ -79,6 +80,12 @@ const missaoAtiva = computed(
   () => todasMissoes.value.find((m) => m.id === missaoSelecionadaId.value) || todasMissoes.value[0],
 )
 
+const statusMissaoAtiva = computed(() =>
+  statusMissoes.value.find((s) => s.id === missaoAtiva.value.id),
+)
+
+const missaoConcluida = computed(() => missaoEstaTravada(statusMissaoAtiva.value?.status))
+
 const indiceProximaMissao = computed(() => {
   const idx = todasMissoes.value.findIndex((m) => m.id === missaoAtiva.value.id)
   return idx >= 0 && idx + 1 < todasMissoes.value.length ? todasMissoes.value[idx + 1] : null
@@ -93,8 +100,6 @@ const termosDaMissao = computed(() => {
 })
 
 const movimentoReduzidoAtivo = computed(() => {
-  const pref = progresso.value.preferencias?.movimentoReduzido
-  if (typeof pref === 'boolean') return pref
   if (typeof window !== 'undefined' && window.matchMedia) {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   }
@@ -184,6 +189,26 @@ async function carregarMissaoNoMotor(missao) {
   const resp = await clienteSql.carregarMissao(casoDisqueteDourado, missao)
   if (resp.ok) {
     estadoMotor.value = 'pronto'
+    const statusAtual = obterStatusMissoes(casoDisqueteDourado, progresso.value).find((s) => s.id === missao.id)
+    if (missaoEstaTravada(statusAtual?.status) && solucaoSalva) {
+      const execSalva = await clienteSql.executar(solucaoSalva)
+      if (execSalva.ok) {
+        let resultadoSalvo = execSalva.resultado
+        if (missao.tipoValidacao === 'estado-tabela') {
+          const verif = await clienteSql.executar(missao.consultaVerificacao)
+          if (verif.ok) {
+            resultadoSalvo = verif.resultado
+          }
+        }
+        resultadoAtual.value = resultadoSalvo
+        const estrelasSalvas = statusAtual?.estrelas || 1
+        feedbackAtual.value = {
+          correta: true,
+          mensagem: `Missão concluída com ${estrelasSalvas} estrela(s). O resultado salvo está exibido abaixo.`,
+          detalhe: null,
+        }
+      }
+    }
     return
   }
   estadoMotor.value = 'erro'
@@ -201,6 +226,7 @@ function selecionarMissao(missaoId) {
     registrarTermosComoVistos()
   }
   missaoSelecionadaId.value = missaoId
+  gavetaTabelasAberta.value = false
   progresso.value = { ...progresso.value, missaoAtual: missaoId }
   persistir()
   carregarMissaoNoMotor(missaoAtiva.value)
@@ -226,7 +252,7 @@ function aoRevelarBlocosCap5() {
 }
 
 async function executarSql() {
-  if (estadoMotor.value !== 'pronto') return
+  if (estadoMotor.value !== 'pronto' || missaoConcluida.value) return
   erroAtual.value = null
   feedbackAtual.value = null
   resultadoAtual.value = null
@@ -303,16 +329,10 @@ async function executarSql() {
   }
 }
 
-function alternarMovimentoReduzido() {
-  const proximo = !movimentoReduzidoAtivo.value
-  progresso.value = {
-    ...progresso.value,
-    preferencias: {
-      ...progresso.value.preferencias,
-      movimentoReduzido: proximo,
-    },
+function aoPressionarTecla(event) {
+  if (event.key === 'Escape' && gavetaTabelasAberta.value) {
+    gavetaTabelasAberta.value = false
   }
-  persistir()
 }
 
 function confirmarReinicio() {
@@ -340,9 +360,17 @@ onMounted(() => {
   }
   missaoSelecionadaId.value = progresso.value.missaoAtual || 'm1'
   carregarMissaoNoMotor(missaoAtiva.value)
+  if (typeof window !== 'undefined') {
+    window.addEventListener('keydown', aoPressionarTecla)
+  }
 })
 
-onUnmounted(() => clienteSql.encerrar())
+onUnmounted(() => {
+  if (typeof window !== 'undefined') {
+    window.removeEventListener('keydown', aoPressionarTecla)
+  }
+  clienteSql.encerrar()
+})
 </script>
 
 <template>
@@ -360,14 +388,6 @@ onUnmounted(() => clienteSql.encerrar())
         <span class="placar-estrelas" aria-label="Total de estrelas">
           ★ {{ totalEstrelas.total }} / {{ totalEstrelas.maximo }}
         </span>
-        <button
-          type="button"
-          class="botao botao--secundario"
-          :aria-pressed="movimentoReduzidoAtivo"
-          @click="alternarMovimentoReduzido"
-        >
-          Movimento reduzido: {{ movimentoReduzidoAtivo ? 'Ativo' : 'Automático' }}
-        </button>
         <button type="button" class="botao botao--secundario" @click="confirmarReinicio">
           Recomeçar
         </button>
@@ -448,9 +468,19 @@ onUnmounted(() => clienteSql.encerrar())
       <section class="coluna-principal">
         <div class="ficha">
           <header class="missao-topo">
-            <span class="selo selo--capitulo">
-              Capítulo {{ missaoAtiva.capituloNumero }} · {{ missaoAtiva.capituloTitulo }}
-            </span>
+            <div class="missao-topo__linha">
+              <span class="selo selo--capitulo">
+                Capítulo {{ missaoAtiva.capituloNumero }} · {{ missaoAtiva.capituloTitulo }}
+              </span>
+              <button
+                type="button"
+                class="botao botao--secundario botao--compacto"
+                :aria-expanded="gavetaTabelasAberta"
+                @click="gavetaTabelasAberta = true"
+              >
+                Ver tabelas
+              </button>
+            </div>
             <h2>Missão {{ missaoAtiva.id.toUpperCase() }}</h2>
             <p class="enunciado">{{ missaoAtiva.enunciado }}</p>
           </header>
@@ -476,6 +506,7 @@ onUnmounted(() => clienteSql.encerrar())
               v-model="sqlAtual"
               :missao-id="missaoAtiva.id"
               :sql-restaurado="sqlRestaurado"
+              :bloqueado="missaoConcluida"
               :disponiveis="missaoAtiva.blocos?.disponiveis || []"
               :falsos="missaoAtiva.blocos?.falsos || []"
               :apoio="missaoAtiva.apoio"
@@ -484,6 +515,7 @@ onUnmounted(() => clienteSql.encerrar())
 
             <div class="acoes-missao">
               <button
+                v-if="!missaoConcluida"
                 type="button"
                 class="botao"
                 :disabled="estadoMotor !== 'pronto'"
@@ -493,6 +525,7 @@ onUnmounted(() => clienteSql.encerrar())
               </button>
 
               <button
+                v-if="!missaoConcluida"
                 type="button"
                 class="botao botao--secundario"
                 :disabled="restamDicas === 0"
@@ -502,7 +535,7 @@ onUnmounted(() => clienteSql.encerrar())
               </button>
 
               <button
-                v-if="feedbackAtual?.correta && indiceProximaMissao"
+                v-if="(feedbackAtual?.correta || missaoConcluida) && indiceProximaMissao"
                 type="button"
                 class="botao botao--sucesso"
                 @click="avancarProximaMissao"
@@ -530,9 +563,28 @@ onUnmounted(() => clienteSql.encerrar())
             <VisualizacaoComando :visualizacao="visualizacaoAtual" />
           </template>
         </div>
-
-        <PainelTabelas :tabelas="tabelasParaPainel" />
       </section>
     </main>
+
+    <div
+      v-if="gavetaTabelasAberta"
+      class="gaveta-overlay"
+      @click.self="gavetaTabelasAberta = false"
+    >
+      <aside class="gaveta-tabelas" role="dialog" aria-modal="true" aria-label="Tabelas do caso">
+        <div class="gaveta-tabelas__topo">
+          <h2>Tabelas do caso</h2>
+          <button
+            type="button"
+            class="botao botao--secundario botao--compacto"
+            aria-label="Fechar tabelas do caso"
+            @click="gavetaTabelasAberta = false"
+          >
+            Fechar ×
+          </button>
+        </div>
+        <PainelTabelas :tabelas="tabelasParaPainel" />
+      </aside>
+    </div>
   </div>
 </template>
