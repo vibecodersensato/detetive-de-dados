@@ -1494,3 +1494,162 @@ h1 {
     background: rgba(255, 255, 255, 0.045);
   }
 }
+
+.selo-nova-pista {
+  position: absolute;
+  top: -12px;
+  right: -6px;
+  padding: 0.12rem 0.45rem;
+  border-radius: 999px;
+  background: #b91c1c;
+  color: #ffffff;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 700;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+  animation: selo-flutuar 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.selo-nova-pista--ouro {
+  background: #d97706;
+}
+
+.aba--pulso-pista {
+  animation: aba-pulso 0.85s ease-in-out 2;
+}
+
+.aba--bancada-liberada {
+  border-color: #d97706 !important;
+  box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.32), 0 6px 18px rgba(217, 119, 6, 0.28);
+  animation: aba-ouro 0.9s ease-in-out 3;
+}
+
+@keyframes selo-flutuar {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.7);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes aba-pulso {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(185, 28, 28, 0.28);
+  }
+}
+
+@keyframes aba-ouro {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.04);
+  }
+}
+
+.proxima-pop-enter-active {
+  animation: proxima-surgir 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes proxima-surgir {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.88);
+  }
+  70% {
+    transform: translateY(-2px) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.celebracao-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.celebracao-centro {
+  position: relative;
+  width: 1px;
+  height: 1px;
+}
+
+.confete-particula {
+  position: absolute;
+  left: -5px;
+  top: -5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--cor-particula);
+  animation: confete-explodir 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes confete-explodir {
+  0% {
+    opacity: 1;
+    transform: rotate(var(--angulo)) translateX(0) scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--angulo)) translateX(var(--distancia)) scale(0.45) rotate(160deg);
+  }
+}
+
+.toast-desbloqueio {
+  position: fixed;
+  bottom: 1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1300;
+  width: min(520px, 92vw);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.85rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 12px;
+  border: 2px solid #d97706;
+  background: var(--cor-papel);
+  color: var(--cor-texto);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+
+.toast-desbloqueio__conteudo p {
+  margin: 0.2rem 0 0;
+  font-size: 0.88rem;
+  color: var(--cor-texto-suave);
+}
+
+.toast-desbloqueio__acoes {
+  display: flex;
+  gap: 0.45rem;
+  flex-shrink: 0;
+}
+
+.toast-desbloqueio-enter-active,
+.toast-desbloqueio-leave-active {
+  transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast-desbloqueio-enter-from,
+.toast-desbloqueio-leave-to {
+  opacity: 0;
+  transform: translate(-50%, 16px);
+}
