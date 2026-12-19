@@ -1,0 +1,120 @@
+export const PREFIXO_STORAGE = 'detetive-de-dados:'
+export const CHAVE_PROGRESSO = `${PREFIXO_STORAGE}progresso`
+export const SCHEMA_VERSION = 1
+
+export function criarProgressoInicial(casoId = 'disquete-dourado', missaoInicial = 'm1') {
+  return {
+    schemaVersion: SCHEMA_VERSION,
+    casoAtual: casoId,
+    missaoAtual: missaoInicial,
+    missoesResolvidas: {},
+    preferencias: {
+      movimentoReduzido: null,
+    },
+  }
+}
+
+export function obterStoragePadrao() {
+  try {
+    if (typeof window === 'undefined' || !window.localStorage) {
+      return null
+    }
+    return window.localStorage
+  } catch {
+    return null
+  }
+}
+
+export function verificarStorageDisponivel(storage = obterStoragePadrao()) {
+  if (!storage) return false
+  const chaveTeste = `${PREFIXO_STORAGE}__teste__`
+  try {
+    storage.setItem(chaveTeste, '1')
+    storage.removeItem(chaveTeste)
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function carregarProgresso(storage = obterStoragePadrao()) {
+  if (!verificarStorageDisponivel(storage)) {
+    return {
+      disponivel: false,
+      aviso: 'Este navegador não permite salvar o progresso localmente. Você pode jogar, mas o avanço não ficará gravado.',
+      progresso: criarProgressoInicial(),
+    }
+  }
+
+  try {
+    const bruto = storage.getItem(CHAVE_PROGRESSO)
+    if (!bruto) {
+      return {
+        disponivel: true,
+        aviso: null,
+        progresso: criarProgressoInicial(),
+      }
+    }
+
+    const lido = JSON.parse(bruto)
+    if (!lido || typeof lido !== 'object' || lido.schemaVersion !== SCHEMA_VERSION) {
+      return {
+        disponivel: true,
+        aviso: null,
+        progresso: criarProgressoInicial(),
+      }
+    }
+
+    return {
+      disponivel: true,
+      aviso: null,
+      progresso: {
+        ...criarProgressoInicial(lido.casoAtual, lido.missaoAtual),
+        ...lido,
+        preferencias: {
+          movimentoReduzido: lido.preferencias?.movimentoReduzido ?? null,
+        },
+        missoesResolvidas: lido.missoesResolvidas && typeof lido.missoesResolvidas === 'object'
+          ? lido.missoesResolvidas
+          : {},
+      },
+    }
+  } catch {
+    return {
+      disponivel: true,
+      aviso: null,
+      progresso: criarProgressoInicial(),
+    }
+  }
+}
+
+export function salvarProgresso(progresso, storage = obterStoragePadrao()) {
+  if (!verificarStorageDisponivel(storage)) {
+    return false
+  }
+  try {
+    storage.setItem(CHAVE_PROGRESSO, JSON.stringify({
+      ...progresso,
+      schemaVersion: SCHEMA_VERSION,
+    }))
+    return true
+  } catch {
+    return false
+  }
+}
+
+export function reiniciarProgresso(storage = obterStoragePadrao()) {
+  if (verificarStorageDisponivel(storage)) {
+    const chavesParaRemover = []
+    for (let i = 0; i < storage.length; i += 1) {
+      const chave = storage.key(i)
+      if (chave && chave.startsWith(PREFIXO_STORAGE)) {
+        chavesParaRemover.push(chave)
+      }
+    }
+    for (const chave of chavesParaRemover) {
+      storage.removeItem(chave)
+    }
+  }
+  return criarProgressoInicial()
+}

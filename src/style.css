@@ -1,0 +1,128 @@
+:root {
+  --cor-fundo: #f4ecdc;
+  --cor-papel: #fffaf0;
+  --cor-borda: #cbb99a;
+  --cor-texto: #2b2118;
+  --cor-texto-suave: #5d4d3f;
+  --cor-destaque: #9a3412;
+  --cor-sucesso: #166534;
+  --cor-aviso-fundo: #fef3c7;
+  --cor-aviso-borda: #b45309;
+  --cor-erro-fundo: #fee2e2;
+  --cor-erro-borda: #b91c1c;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --cor-fundo: #231d17;
+    --cor-papel: #2e261f;
+    --cor-borda: #524436;
+    --cor-texto: #f5ecdc;
+    --cor-texto-suave: #d2c3ac;
+    --cor-destaque: #fb923c;
+    --cor-sucesso: #86efac;
+    --cor-aviso-fundo: #451a03;
+    --cor-aviso-borda: #f59e0b;
+    --cor-erro-fundo: #450a0a;
+    --cor-erro-borda: #f87171;
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--cor-fundo);
+  color: var(--cor-texto);
+  font-family: 'PT Sans', sans-serif;
+  line-height: 1.5;
+}
+
+.tela-inicial {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.ficha {
+  background: var(--cor-papel);
+  border: 2px solid var(--cor-borda);
+  border-radius: 12px;
+  padding: 1.75rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+}
+
+.cabecalho {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.logo {
+  width: 64px;
+  height: 64px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+h1 {
+  margin: 0;
+  font-family: 'Special Elite', monospace;
+  font-size: 1.65rem;
+  letter-spacing: 0.02em;
+}
+
+.subtitulo {
+  margin: 0.25rem 0 0;
+  color: var(--cor-texto-suave);
+}
+
+.aviso {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--cor-aviso-borda);
+  background: var(--cor-aviso-fundo);
+}
+
+.aviso--erro {
+  border-color: var(--cor-erro-borda);
+  background: var(--cor-erro-fundo);
+}
+
+.status-motor {
+  margin-top: 1.25rem;
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.92rem;
+}
+
+.botao {
+  margin-top: 0.75rem;
+  padding: 0.6rem 1rem;
+  border-radius: 8px;
+  border: 1px solid var(--cor-destaque);
+  background: var(--cor-destaque);
+  color: #ffffff;
+  font-family: 'PT Sans', sans-serif;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.botao:focus-visible {
+  outline: 3px solid var(--cor-texto);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
