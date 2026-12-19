@@ -530,6 +530,140 @@ h1 {
   transition-duration: 0.01ms !important;
 }
 
+.viz-comando,
+.quadro-pistas {
+  margin-top: 1rem;
+  padding: 1rem 1.2rem;
+  border-radius: 12px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-papel);
+}
+
+.viz-titulo {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.viz-bloco {
+  margin-top: 0.75rem;
+}
+
+.viz-bloco h3 {
+  margin: 0 0 0.45rem;
+  font-size: 0.95rem;
+}
+
+.viz-lista-where,
+.viz-lista-join {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.viz-linha {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  border-radius: 6px;
+  border: 1px solid var(--cor-borda);
+  font-size: 0.88rem;
+}
+
+.viz-linha--mantida {
+  background: var(--cor-sucesso-fundo);
+  border-color: var(--cor-sucesso);
+}
+
+.viz-linha--fora {
+  opacity: 0.72;
+  text-decoration: line-through;
+}
+
+.viz-status {
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.viz-fio {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.65rem;
+  border-radius: 6px;
+  background: var(--cor-papel-alt);
+  border: 1px dashed var(--cor-borda);
+  font-size: 0.86rem;
+}
+
+.viz-seta {
+  color: var(--cor-destaque);
+  font-weight: 700;
+}
+
+.viz-chave {
+  color: var(--cor-texto-suave);
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.78rem;
+}
+
+.mural-nos {
+  list-style: none;
+  margin: 1rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.4rem;
+}
+
+.ficha-pista {
+  position: relative;
+  padding: 0.9rem 1rem 0.9rem 1.4rem;
+  border-radius: 10px;
+  border: 2px solid var(--cor-borda);
+  background: var(--cor-papel-alt);
+}
+
+.ficha-pista--inicio {
+  border-color: var(--cor-destaque);
+}
+
+.ficha-pista--desfecho {
+  border-color: var(--cor-sucesso);
+  background: var(--cor-sucesso-fundo);
+}
+
+.ficha-pista h3 {
+  margin: 0 0 0.25rem;
+  font-family: 'Special Elite', monospace;
+  font-size: 1rem;
+}
+
+.ficha-pista p {
+  margin: 0;
+}
+
+.alfinete {
+  position: absolute;
+  left: 0.55rem;
+  top: 0.95rem;
+  color: var(--cor-destaque);
+}
+
+.fio-ligacao {
+  text-align: center;
+  color: var(--cor-destaque);
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   * {
     animation-duration: 0.01ms !important;

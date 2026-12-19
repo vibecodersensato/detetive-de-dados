@@ -10,10 +10,14 @@ import { criarEstadoDicas } from './logic/dicas-missao.js'
 import { atualizarEstrelasNoProgresso, calcularEstrelas, calcularTotalEstrelas } from './logic/estrelas.js'
 import { detectarTermosNovos } from './logic/glossario-sql.js'
 import { bancadaLivreLiberada } from './logic/bancada-livre.js'
+import { gerarVisualizacaoSql } from './logic/visualizacao-sql.js'
+import { montarQuadroInvestigacao } from './logic/quadro-investigacao.js'
 import BlocosSql from './components/blocos-sql.vue'
 import PainelTabelas from './components/painel-tabelas.vue'
 import TabelaResultado from './components/tabela-resultado.vue'
 import BancadaLivre from './components/bancada-livre.vue'
+import VisualizacaoComando from './components/visualizacao-comando.vue'
+import QuadroPistas from './components/quadro-pistas.vue'
 
 const abaAtiva = ref('missoes')
 const estadoMotor = ref('carregando')
@@ -57,6 +61,11 @@ const todasMissoes = computed(() =>
 const statusMissoes = computed(() => obterStatusMissoes(casoDisqueteDourado, progresso.value))
 const totalEstrelas = computed(() => calcularTotalEstrelas(progresso.value, 60))
 const statusBancada = computed(() => bancadaLivreLiberada(casoDisqueteDourado, progresso.value))
+const quadroInvestigacao = computed(() => montarQuadroInvestigacao(casoDisqueteDourado, progresso.value))
+const visualizacaoAtual = computed(() => {
+  if (!resultadoAtual.value) return null
+  return gerarVisualizacaoSql(sqlAtual.value, resultadoAtual.value, casoDisqueteDourado)
+})
 
 const missaoAtiva = computed(
   () => todasMissoes.value.find((m) => m.id === missaoSelecionadaId.value) || todasMissoes.value[0],
@@ -363,6 +372,14 @@ onUnmounted(() => clienteSql.encerrar())
       <button
         type="button"
         class="aba"
+        :class="{ 'aba--ativa': abaAtiva === 'quadro' }"
+        @click="abaAtiva = 'quadro'"
+      >
+        Quadro de Pistas ({{ quadroInvestigacao.nos.length - 1 }})
+      </button>
+      <button
+        type="button"
+        class="aba"
         :class="{ 'aba--ativa': abaAtiva === 'bancada' }"
         :disabled="!statusBancada.liberada"
         @click="abaAtiva = 'bancada'"
@@ -376,7 +393,9 @@ onUnmounted(() => clienteSql.encerrar())
       {{ statusBancada.motivo }}
     </p>
 
-    <BancadaLivre v-if="abaAtiva === 'bancada' && statusBancada.liberada" :caso="casoDisqueteDourado" />
+    <QuadroPistas v-if="abaAtiva === 'quadro'" :quadro="quadroInvestigacao" />
+
+    <BancadaLivre v-else-if="abaAtiva === 'bancada' && statusBancada.liberada" :caso="casoDisqueteDourado" />
 
     <main v-else class="layout-jogo">
       <aside class="coluna-missoes" aria-label="Capítulos e missões">
@@ -489,6 +508,8 @@ onUnmounted(() => clienteSql.encerrar())
               :feedback="feedbackAtual"
               :erro="erroAtual"
             />
+
+            <VisualizacaoComando :visualizacao="visualizacaoAtual" />
           </template>
         </div>
 
