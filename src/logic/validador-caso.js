@@ -1,5 +1,6 @@
 import { criarSessaoSql } from './sql-core.js'
 import { avaliarResultadoConsulta } from './avaliador-sql.js'
+import { avaliarAcusacao } from './acusacao.js'
 
 export function validarEstruturaCaso(caso) {
   const erros = []
@@ -62,7 +63,28 @@ export function validarCaso(SQL, caso) {
           continue
         }
 
-        const comparacao = avaliarResultadoConsulta(execucao.resultado, missao.esperado)
+        let resultadoParaComparar = execucao.resultado
+        if (missao.tipoValidacao === 'estado-tabela') {
+          if (!missao.consultaVerificacao) {
+            erros.push(`Missão "${missao.id}": tipo estado-tabela exige consultaVerificacao.`)
+            continue
+          }
+          const verificacao = sessao.executar(missao.consultaVerificacao)
+          if (!verificacao.ok) {
+            erros.push(`Missão "${missao.id}": falha ao conferir estado da tabela (${verificacao.mensagem}).`)
+            continue
+          }
+          resultadoParaComparar = verificacao.resultado
+        }
+
+        const comparacao =
+          missao.tipoValidacao === 'acusacao'
+            ? avaliarAcusacao(resultadoParaComparar, missao.esperado, {
+                culpado: missao.culpadoEsperado,
+                dicasInocentes: missao.dicasInocentes,
+              })
+            : avaliarResultadoConsulta(resultadoParaComparar, missao.esperado)
+
         if (!comparacao.correta) {
           erros.push(`Missão "${missao.id}": ${comparacao.mensagem}`)
           continue
