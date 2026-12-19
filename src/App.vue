@@ -528,34 +528,20 @@ onUnmounted(() => {
       </section>
     </main>
 
-    <div v-if="abaAtiva === 'missoes'" class="flutuantes-laterais">
-      <button
-        type="button"
-        class="botao-flutuante botao-flutuante--esquerda"
-        :aria-expanded="gavetaMissoesAberta"
-        aria-label="Abrir lista de missões"
-        @click="gavetaMissoesAberta = true; gavetaTabelasAberta = false"
-      >
-        Missões
-      </button>
-      <button
-        type="button"
-        class="botao-flutuante botao-flutuante--direita"
-        :aria-expanded="gavetaTabelasAberta"
-        aria-label="Abrir tabelas do caso"
-        @click="gavetaTabelasAberta = true; gavetaMissoesAberta = false"
-      >
-        Ver Tabelas
-      </button>
-    </div>
-
-    <Transition name="gaveta-esquerda">
+    <template v-if="abaAtiva === 'missoes'">
       <div
-        v-if="gavetaMissoesAberta"
-        class="gaveta-overlay gaveta-overlay--esquerda"
-        @click.self="gavetaMissoesAberta = false"
+        v-if="gavetaMissoesAberta || gavetaTabelasAberta"
+        class="gaveta-backdrop"
+        @click="gavetaMissoesAberta = false; gavetaTabelasAberta = false"
+      />
+
+      <aside
+        class="gaveta-conjunto gaveta-conjunto--esquerda"
+        :class="{ 'gaveta-conjunto--aberta': gavetaMissoesAberta }"
+        :aria-hidden="false"
+        aria-label="Capítulos e missões"
       >
-        <aside class="gaveta-painel gaveta-painel--esquerda" role="dialog" aria-modal="true" aria-label="Capítulos e missões">
+        <div class="gaveta-painel gaveta-painel--esquerda" :inert="!gavetaMissoesAberta ? '' : undefined">
           <div class="gaveta-tabelas__topo">
             <h2>Missões</h2>
             <button
@@ -594,17 +580,42 @@ onUnmounted(() => {
             </div>
           </section>
           <p v-if="avisoProgresso" class="aviso aviso--alerta" role="status">{{ avisoProgresso }}</p>
-        </aside>
-      </div>
-    </Transition>
+        </div>
 
-    <Transition name="gaveta-direita">
-      <div
-        v-if="gavetaTabelasAberta"
-        class="gaveta-overlay gaveta-overlay--direita"
-        @click.self="gavetaTabelasAberta = false"
+        <button
+          type="button"
+          class="gaveta-aba gaveta-aba--esquerda"
+          :aria-expanded="gavetaMissoesAberta"
+          :aria-label="gavetaMissoesAberta ? 'Recolher gaveta de missões' : 'Abrir gaveta de missões'"
+          @click="gavetaMissoesAberta = !gavetaMissoesAberta; if (gavetaMissoesAberta) gavetaTabelasAberta = false"
+        >
+          <svg class="gaveta-aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+          </svg>
+          <span class="gaveta-aba__texto">Missões</span>
+        </button>
+      </aside>
+
+      <aside
+        class="gaveta-conjunto gaveta-conjunto--direita"
+        :class="{ 'gaveta-conjunto--aberta': gavetaTabelasAberta }"
+        aria-label="Tabelas do caso"
       >
-        <aside class="gaveta-painel gaveta-painel--direita" role="dialog" aria-modal="true" aria-label="Tabelas do caso">
+        <button
+          type="button"
+          class="gaveta-aba gaveta-aba--direita"
+          :aria-expanded="gavetaTabelasAberta"
+          :aria-label="gavetaTabelasAberta ? 'Recolher gaveta de tabelas' : 'Abrir gaveta de tabelas'"
+          @click="gavetaTabelasAberta = !gavetaTabelasAberta; if (gavetaTabelasAberta) gavetaMissoesAberta = false"
+        >
+          <svg class="gaveta-aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="4" width="18" height="16" rx="2" />
+            <path d="M3 10h18M9 10v10" />
+          </svg>
+          <span class="gaveta-aba__texto">Tabelas</span>
+        </button>
+
+        <div class="gaveta-painel gaveta-painel--direita" :inert="!gavetaTabelasAberta ? '' : undefined">
           <div class="gaveta-tabelas__topo">
             <h2>Tabelas do caso</h2>
             <button
@@ -617,8 +628,8 @@ onUnmounted(() => {
             </button>
           </div>
           <PainelTabelas :tabelas="tabelasParaPainel" />
-        </aside>
-      </div>
-    </Transition>
+        </div>
+      </aside>
+    </template>
   </div>
 </template>

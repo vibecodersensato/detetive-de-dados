@@ -253,33 +253,50 @@ h1 {
   grid-template-columns: 1fr;
 }
 
-.gaveta-overlay {
+.gaveta-backdrop {
   position: fixed;
   inset: 0;
+  z-index: 950;
+  background: rgba(0, 0, 0, 0.36);
+}
+
+.gaveta-conjunto {
+  position: fixed;
+  top: 0;
+  bottom: 0;
   z-index: 1000;
-  background: rgba(0, 0, 0, 0.42);
   display: flex;
+  align-items: center;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
 }
 
-.gaveta-overlay--esquerda {
-  justify-content: flex-start;
+.gaveta-conjunto--esquerda {
+  left: 0;
+  transform: translateX(-100%);
 }
 
-.gaveta-overlay--direita {
-  justify-content: flex-end;
+.gaveta-conjunto--direita {
+  right: 0;
+  transform: translateX(100%);
+}
+
+.gaveta-conjunto--aberta {
+  transform: translateX(0);
 }
 
 .gaveta-painel {
-  width: min(440px, 90vw);
+  width: min(440px, 84vw);
   height: 100%;
   overflow-y: auto;
   background: var(--cor-papel);
   padding: 1rem 1.15rem 2rem;
   box-shadow: 0 8px 28px rgba(0, 0, 0, 0.24);
+  pointer-events: auto;
 }
 
 .gaveta-painel--esquerda {
-  width: min(320px, 88vw);
+  width: min(320px, 80vw);
   border-right: 2px solid var(--cor-borda);
 }
 
@@ -314,92 +331,65 @@ h1 {
   margin: 0 0 0.45rem;
 }
 
-.botao-flutuante {
-  position: fixed;
+.gaveta-aba {
+  position: absolute;
   top: 50%;
   transform: translateY(-50%);
-  z-index: 900;
-  padding: 0.7rem 0.9rem;
-  background: var(--cor-destaque);
-  color: #ffffff;
-  border: 2px solid var(--cor-papel);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.7rem 0.45rem;
+  background: var(--cor-papel);
+  color: var(--cor-destaque);
+  border: 2px solid var(--cor-borda);
   font-family: 'Special Elite', monospace;
-  font-size: 0.88rem;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
-  transition: transform 0.2s ease, background-color 0.2s ease;
+  pointer-events: auto;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.16);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
-.botao-flutuante:hover {
-  background: var(--cor-destaque-hover);
+.gaveta-aba:hover {
+  background: var(--cor-destaque);
+  color: #ffffff;
+  border-color: var(--cor-destaque);
 }
 
-.botao-flutuante:focus-visible {
+.gaveta-aba:focus-visible {
   outline: 3px solid var(--cor-texto);
   outline-offset: 2px;
 }
 
-.botao-flutuante--esquerda {
-  left: 0;
+.gaveta-aba--esquerda {
+  left: 100%;
   border-left: none;
   border-radius: 0 12px 12px 0;
 }
 
-.botao-flutuante--direita {
-  right: 0;
+.gaveta-aba--direita {
+  right: 100%;
   border-right: none;
   border-radius: 12px 0 0 12px;
 }
 
-.gaveta-esquerda-enter-active,
-.gaveta-esquerda-leave-active,
-.gaveta-direita-enter-active,
-.gaveta-direita-leave-active {
-  transition: opacity 0.26s ease;
+.gaveta-aba__icone {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
-.gaveta-esquerda-enter-active .gaveta-painel,
-.gaveta-esquerda-leave-active .gaveta-painel,
-.gaveta-direita-enter-active .gaveta-painel,
-.gaveta-direita-leave-active .gaveta-painel {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+.gaveta-aba__texto {
+  writing-mode: vertical-rl;
+  text-orientation: mixed;
+  letter-spacing: 0.04em;
 }
 
-.gaveta-esquerda-enter-from,
-.gaveta-esquerda-leave-to,
-.gaveta-direita-enter-from,
-.gaveta-direita-leave-to {
-  opacity: 0;
-}
-
-.gaveta-esquerda-enter-from .gaveta-painel,
-.gaveta-esquerda-leave-to .gaveta-painel {
-  transform: translateX(-100%);
-}
-
-.gaveta-direita-enter-from .gaveta-painel,
-.gaveta-direita-leave-to .gaveta-painel {
-  transform: translateX(100%);
-}
-
-@media (max-width: 720px) {
-  .botao-flutuante {
-    top: auto;
-    bottom: 1rem;
-    transform: none;
-    padding: 0.6rem 0.9rem;
-    border: 2px solid var(--cor-papel);
-    border-radius: 999px;
-  }
-
-  .botao-flutuante--esquerda {
-    left: 0.85rem;
-  }
-
-  .botao-flutuante--direita {
-    right: 0.85rem;
-  }
+.gaveta-conjunto--esquerda .gaveta-aba__texto {
+  transform: rotate(180deg);
 }
 
 .enunciado {
