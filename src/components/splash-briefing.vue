@@ -57,7 +57,6 @@ function fechar() {
             alt="Ilustração de um detetive de sobretudo e chapéu fedora examinando um disquete dourado com lupa em uma mesa iluminada, com pasta bordô e mural de cortiça ao fundo"
             class="splash-hero__img"
           />
-          <div class="splash-hero__scrim" aria-hidden="true" />
           <span class="splash-carimbo" aria-hidden="true">Dossiê · Caso 01</span>
           <button
             type="button"
@@ -70,13 +69,14 @@ function fechar() {
               <path d="M18 6 6 18M6 6l12 12" />
             </svg>
           </button>
-          <div class="splash-hero__titulo-wrap">
-            <p class="splash-eyebrow">Briefing da investigação</p>
-            <h2 id="splash-titulo" class="splash-titulo">{{ tituloCaso }}</h2>
-          </div>
         </div>
 
         <div class="splash-corpo">
+          <header class="splash-cabecalho">
+            <p class="splash-eyebrow">Briefing da investigação</p>
+            <h2 id="splash-titulo" class="splash-titulo">{{ tituloCaso }}</h2>
+          </header>
+
           <p class="splash-historia">
             {{ resumoCaso }}
           </p>
@@ -132,16 +132,19 @@ function fechar() {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 1rem;
-  background: rgba(24, 16, 10, 0.72);
+  padding: clamp(0.65rem, 2.2vw, 1.5rem);
+  background: rgba(24, 16, 10, 0.74);
   backdrop-filter: blur(4px);
   overflow-y: auto;
 }
 
 .splash-dossie {
-  width: min(820px, 100%);
-  max-height: calc(100vh - 2rem);
+  width: min(740px, 100%);
+  max-height: calc(100dvh - 1.5rem);
+  display: flex;
+  flex-direction: column;
   overflow-y: auto;
+  overscroll-behavior: contain;
   background: var(--cor-papel);
   color: var(--cor-texto);
   border: 2px solid var(--cor-borda);
@@ -151,58 +154,50 @@ function fechar() {
 
 .splash-hero {
   position: relative;
-  aspect-ratio: 16 / 8.2;
-  min-height: 200px;
-  max-height: 330px;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  flex-shrink: 0;
   overflow: hidden;
   border-bottom: 3px solid var(--cor-destaque);
   background: #241911;
 }
 
 .splash-hero__img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 28%;
+  object-position: center;
   display: block;
-}
-
-.splash-hero__scrim {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    to top,
-    rgba(22, 15, 10, 0.9) 0%,
-    rgba(22, 15, 10, 0.45) 42%,
-    rgba(22, 15, 10, 0.12) 100%
-  );
 }
 
 .splash-carimbo {
   position: absolute;
-  top: 0.9rem;
-  left: 1rem;
-  padding: 0.25rem 0.65rem;
+  top: clamp(0.55rem, 1.6vw, 0.9rem);
+  left: clamp(0.6rem, 1.8vw, 1rem);
+  padding: 0.22rem 0.6rem;
   border: 2px solid #f5c97a;
   border-radius: 4px;
-  background: rgba(147, 0, 11, 0.9);
+  background: rgba(147, 0, 11, 0.92);
   color: #fff8f2;
   font-family: 'Special Elite', serif;
-  font-size: 0.8rem;
+  font-size: clamp(0.68rem, 1.5vw, 0.8rem);
   letter-spacing: 0.08em;
   text-transform: uppercase;
   transform: rotate(-2deg);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
 }
 
 .splash-fechar {
   position: absolute;
-  top: 0.85rem;
-  right: 0.9rem;
+  top: clamp(0.55rem, 1.6vw, 0.85rem);
+  right: clamp(0.6rem, 1.8vw, 0.9rem);
   width: 36px;
   height: 36px;
   border-radius: 999px;
-  border: 1.5px solid rgba(255, 248, 242, 0.55);
-  background: rgba(24, 16, 10, 0.68);
+  border: 1.5px solid rgba(255, 248, 242, 0.65);
+  background: rgba(24, 16, 10, 0.72);
   color: #fff8f2;
   display: inline-flex;
   align-items: center;
@@ -227,74 +222,72 @@ function fechar() {
   outline-offset: 2px;
 }
 
-.splash-hero__titulo-wrap {
-  position: absolute;
-  left: 1.25rem;
-  right: 1.25rem;
-  bottom: 1rem;
-  color: #fff8f2;
+.splash-corpo {
+  padding: clamp(0.95rem, 2.2vw, 1.25rem) clamp(1rem, 2.6vw, 1.35rem) clamp(1rem, 2.4vw, 1.3rem);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.8vw, 1rem);
+}
+
+.splash-cabecalho {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
 }
 
 .splash-eyebrow {
-  margin: 0 0 0.2rem;
-  font-size: 0.82rem;
+  margin: 0;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  color: #f5c97a;
+  color: var(--cor-destaque);
 }
 
 .splash-titulo {
   margin: 0;
   font-family: 'Special Elite', serif;
-  font-size: clamp(1.45rem, 3.2vw, 2.05rem);
+  font-size: clamp(1.32rem, 3vw, 1.85rem);
   line-height: 1.18;
-  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-}
-
-.splash-corpo {
-  padding: 1.2rem 1.35rem 1.35rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.05rem;
+  color: var(--cor-texto);
 }
 
 .splash-historia {
   margin: 0;
-  padding: 0.85rem 1rem;
+  padding: 0.78rem 0.95rem;
   background: var(--cor-papel-alt);
   border-left: 4px solid var(--cor-destaque);
   border-radius: 0 10px 10px 0;
-  font-size: 1.02rem;
-  line-height: 1.55;
+  font-size: clamp(0.94rem, 1.8vw, 1rem);
+  line-height: 1.5;
   color: var(--cor-texto);
 }
 
 .splash-passos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.75rem;
+  gap: 0.7rem;
 }
 
 .splash-passo {
   display: flex;
-  gap: 0.65rem;
+  gap: 0.6rem;
   align-items: flex-start;
-  padding: 0.78rem 0.85rem;
+  padding: 0.72rem 0.8rem;
   border: 1.5px solid var(--cor-borda);
   border-radius: 12px;
   background: var(--cor-papel-alt);
 }
 
 .splash-passo__num {
-  flex: 0 0 28px;
-  width: 28px;
-  height: 28px;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
   border-radius: 999px;
   background: var(--cor-destaque);
   color: #fff8f2;
   font-family: 'Special Elite', serif;
-  font-size: 0.95rem;
+  font-size: 0.9rem;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -302,23 +295,23 @@ function fechar() {
 }
 
 .splash-passo h3 {
-  margin: 0 0 0.25rem;
-  font-size: 0.96rem;
+  margin: 0 0 0.2rem;
+  font-size: 0.93rem;
   color: var(--cor-texto);
 }
 
 .splash-passo p {
   margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.4;
+  font-size: 0.85rem;
+  line-height: 1.38;
   color: var(--cor-texto-suave);
 }
 
 .splash-passo code {
   font-family: 'Spline Sans Mono', monospace;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   background: var(--cor-papel);
-  padding: 0.05rem 0.3rem;
+  padding: 0.04rem 0.28rem;
   border-radius: 4px;
   border: 1px solid var(--cor-borda);
   color: var(--cor-texto);
@@ -329,20 +322,21 @@ function fechar() {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.9rem;
+  gap: 0.85rem;
   padding-top: 0.65rem;
   border-top: 1.5px dashed var(--cor-borda);
 }
 
 .splash-nota {
   margin: 0;
-  font-size: 0.88rem;
+  font-size: 0.86rem;
   color: var(--cor-texto-suave);
+  flex: 1 1 240px;
 }
 
 .splash-cta {
-  padding: 0.68rem 1.35rem;
-  font-size: 1rem;
+  padding: 0.65rem 1.3rem;
+  font-size: 0.98rem;
   font-weight: 700;
   letter-spacing: 0.01em;
 }
@@ -368,23 +362,69 @@ function fechar() {
   transform: translateY(14px) scale(0.98);
 }
 
+/* Telas largas mas baixas (notebooks compactos): reduz largura do dossiê para manter a imagem 16:9 inteira sem corte */
+@media (min-width: 721px) and (max-height: 780px) {
+  .splash-dossie {
+    width: min(620px, 100%);
+  }
+
+  .splash-corpo {
+    padding: 0.85rem 1.15rem 1rem;
+    gap: 0.68rem;
+  }
+
+  .splash-historia {
+    padding: 0.62rem 0.85rem;
+    font-size: 0.92rem;
+  }
+
+  .splash-passo {
+    padding: 0.58rem 0.68rem;
+  }
+}
+
+/* Tablets em retrato e celulares */
 @media (max-width: 720px) {
   .splash-backdrop {
     align-items: flex-start;
-    padding: 0.75rem;
+  }
+
+  .splash-dossie {
+    max-height: calc(100dvh - 1.3rem);
+    border-radius: 14px;
   }
 
   .splash-passos {
     grid-template-columns: 1fr;
+    gap: 0.55rem;
   }
 
   .splash-rodape {
     flex-direction: column;
     align-items: stretch;
+    gap: 0.7rem;
+  }
+
+  .splash-nota {
+    text-align: center;
+    flex: none;
   }
 
   .splash-cta {
     width: 100%;
+  }
+}
+
+/* Celulares bem estreitos */
+@media (max-width: 400px) {
+  .splash-fechar {
+    width: 32px;
+    height: 32px;
+  }
+
+  .splash-fechar svg {
+    width: 16px;
+    height: 16px;
   }
 }
 
