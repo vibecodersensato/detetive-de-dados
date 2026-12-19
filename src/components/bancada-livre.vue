@@ -8,13 +8,38 @@ const props = defineProps({
   caso: { type: Object, required: true },
 })
 
+const consultasRapidas = [
+  { rotulo: 'Ver pessoas', sql: 'SELECT * FROM pessoa;' },
+  { rotulo: 'Ver acessos', sql: 'SELECT * FROM acesso;' },
+  { rotulo: 'Ver compras', sql: 'SELECT * FROM compra;' },
+  { rotulo: 'Contar pessoas', sql: 'SELECT COUNT(*) AS total FROM pessoa;' },
+]
+
 const sql = ref('SELECT * FROM pessoa;')
+const sqlExecutado = ref('')
 const resultado = ref(null)
 const erro = ref(null)
 const aviso = ref(null)
 const carregando = ref(true)
+const historico = ref([])
 
 const cliente = criarClienteSql()
+
+function aplicarConsulta(comando) {
+  sql.value = comando
+}
+
+function limparEditor() {
+  sql.value = ''
+  erro.value = null
+}
+
+function aoTeclarEditor(event) {
+  if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+    event.preventDefault()
+    executar()
+  }
+}
 
 async function restaurarBancada() {
   carregando.value = true
@@ -31,10 +56,12 @@ async function restaurarBancada() {
 }
 
 async function executar() {
+  if (carregando.value || !sql.value.trim()) return
   erro.value = null
   resultado.value = null
   aviso.value = null
-  const resp = await cliente.executar(sql.value)
+  const comando = sql.value.trim()
+  const resp = await cliente.executar(comando)
   if (!resp.ok) {
     erro.value = {
       titulo: resp.titulo || 'Não foi possível executar',
@@ -44,7 +71,9 @@ async function executar() {
     }
     return
   }
+  sqlExecutado.value = comando
   resultado.value = resp.resultado
+  historico.value = [comando, ...historico.value.filter((c) => c !== comando)].slice(0, 8)
   if (resp.resultado.colunas.length === 0) {
     aviso.value = 'Comando executado na cópia da bancada livre!'
   }
@@ -70,14 +99,28 @@ onUnmounted(() => cliente.encerrar())
 
     <div v-if="aviso" class="aviso aviso--sucesso" role="status">{{ aviso }}</div>
 
+    <div class="consultas-rapidas" aria-label="Consultas rápidas de exemplo">
+      <span class="consultas-rapidas__label">Exemplos rápidos:</span>
+      <button
+        v-for="item in consultasRapidas"
+        :key="item.rotulo"
+        type="button"
+        class="botao-mini"
+        @click="aplicarConsulta(item.sql)"
+      >
+        {{ item.rotulo }}
+      </button>
+    </div>
+
     <div class="editor-sql-bloco">
-      <label for="editor-bancada">Escreva qualquer comando SQL:</label>
+      <label for="editor-bancada">Escreva qualquer comando SQL <span class="atalho-dica">(Ctrl+Enter para executar)</span>:</label>
       <textarea
         id="editor-bancada"
         v-model="sql"
         rows="4"
         class="editor-sql"
         placeholder="Ex.: SELECT * FROM pessoa;"
+        @keydown="aoTeclarEditor"
       />
     </div>
 
@@ -85,8 +128,27 @@ onUnmounted(() => cliente.encerrar())
       <button type="button" class="botao" :disabled="carregando" @click="executar">
         Executar na bancada
       </button>
+      <button type="button" class="botao botao--secundario" :disabled="!sql" @click="limparEditor">
+        Limpar
+      </button>
     </div>
 
-    <TabelaResultado :resultado="resultado" :erro="erro" />
+    <div v-if="historico.length > 0" class="historico-bancada" aria-label="Histórico recente">
+      <span class="historico-bancada__label">Últimos comandos:</span>
+      <div class="historico-bancada__lista">
+        <button
+          v-for="cmd in historico"
+          :key="cmd"
+          type="button"
+          class="historico-chip"
+          :title="`Usar: ${cmd}`"
+          @click="aplicarConsulta(cmd)"
+        >
+          {{ cmd }}
+        </button>
+      </div>
+    </div>
+
+    <TabelaResultado :resultado="resultado" :erro="erro" :sql-executado="sqlExecutado" />
   </section>
 </template>
