@@ -36,7 +36,7 @@ const progresso = ref({
   missoesResolvidas: {},
   solucoesMissoes: {},
   termosVistos: [],
-  preferencias: { movimentoReduzido: null },
+  preferencias: { movimentoReduzido: null, tema: 'auto' },
 })
 
 const missaoSelecionadaId = ref('m1')
@@ -48,6 +48,7 @@ const avisoProgresso = ref(null)
 const sqlRestaurado = ref('')
 const gavetaTabelasAberta = ref(false)
 const gavetaMissoesAberta = ref(false)
+const modalReinicioAberto = ref(false)
 const celebrarMissao = ref(false)
 const novaPistaDestaque = ref(false)
 const bancadaRecemLiberada = ref(false)
@@ -120,6 +121,36 @@ const termosDaMissao = computed(() => {
   ].join(' ')
   return detectarTermosNovos(baseTexto, progresso.value.termosVistos || [])
 })
+
+const temaAtual = computed(() => {
+  const t = progresso.value.preferencias?.tema
+  return t === 'claro' || t === 'escuro' ? t : 'auto'
+})
+
+watch(
+  temaAtual,
+  (tema) => {
+    if (typeof document !== 'undefined') {
+      if (tema === 'auto') {
+        document.documentElement.removeAttribute('data-tema')
+      } else {
+        document.documentElement.setAttribute('data-tema', tema)
+      }
+    }
+  },
+  { immediate: true },
+)
+
+function definirTema(tema) {
+  progresso.value = {
+    ...progresso.value,
+    preferencias: {
+      ...progresso.value.preferencias,
+      tema,
+    },
+  }
+  persistir()
+}
 
 const movimentoReduzidoAtivo = computed(() => {
   if (typeof window !== 'undefined' && window.matchMedia) {
@@ -391,6 +422,10 @@ async function executarSql() {
 
 function aoPressionarTecla(event) {
   if (event.key === 'Escape') {
+    if (modalReinicioAberto.value) {
+      modalReinicioAberto.value = false
+      return
+    }
     if (gavetaTabelasAberta.value) gavetaTabelasAberta.value = false
     if (gavetaMissoesAberta.value) gavetaMissoesAberta.value = false
     return
@@ -403,10 +438,12 @@ function aoPressionarTecla(event) {
   }
 }
 
-function confirmarReinicio() {
-  if (typeof window !== 'undefined' && !window.confirm('Tem certeza de que deseja apagar seu progresso e voltar à missão 1?')) {
-    return
-  }
+function abrirModalReinicio() {
+  modalReinicioAberto.value = true
+}
+
+function executarReinicio() {
+  modalReinicioAberto.value = false
   progresso.value = { ...reiniciarProgresso(), termosVistos: [] }
   missaoSelecionadaId.value = 'm1'
   abaAtiva.value = 'missoes'
@@ -458,8 +495,59 @@ onUnmounted(() => {
         <span class="placar-estrelas" aria-label="Total de estrelas">
           ★ {{ totalEstrelas.total }} / {{ totalEstrelas.maximo }}
         </span>
-        <button type="button" class="botao botao--secundario" @click="confirmarReinicio">
-          Recomeçar
+
+        <div class="seletor-tema" role="group" aria-label="Tema visual">
+          <button
+            type="button"
+            class="seletor-tema__btn"
+            :class="{ 'seletor-tema__btn--ativo': temaAtual === 'auto' }"
+            :aria-pressed="temaAtual === 'auto'"
+            title="Tema automático (segue o sistema)"
+            aria-label="Tema automático"
+            @click="definirTema('auto')"
+          >
+            Auto
+          </button>
+          <button
+            type="button"
+            class="seletor-tema__btn"
+            :class="{ 'seletor-tema__btn--ativo': temaAtual === 'claro' }"
+            :aria-pressed="temaAtual === 'claro'"
+            title="Tema claro"
+            aria-label="Tema claro"
+            @click="definirTema('claro')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+          </button>
+          <button
+            type="button"
+            class="seletor-tema__btn"
+            :class="{ 'seletor-tema__btn--ativo': temaAtual === 'escuro' }"
+            :aria-pressed="temaAtual === 'escuro'"
+            title="Tema escuro"
+            aria-label="Tema escuro"
+            @click="definirTema('escuro')"
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+            </svg>
+          </button>
+        </div>
+
+        <button
+          type="button"
+          class="botao botao--secundario botao-icone-topo"
+          aria-label="Recomeçar o jogo do zero"
+          title="Recomeçar o jogo"
+          @click="abrirModalReinicio"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
         </button>
       </div>
     </header>
@@ -762,6 +850,34 @@ onUnmounted(() => {
         />
       </div>
     </div>
+
+    <Transition name="toast-desbloqueio">
+      <div
+        v-if="modalReinicioAberto"
+        class="modal-overlay"
+        @click.self="modalReinicioAberto = false"
+      >
+        <div
+          class="modal-confirmacao"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="titulo-modal-reinicio"
+        >
+          <h2 id="titulo-modal-reinicio">Recomeçar do zero?</h2>
+          <p>
+            Você realmente deseja perder todo o progresso do jogo (missões concluídas, estrelas e soluções salvas) e recomeçar tudo da Missão 1?
+          </p>
+          <div class="modal-confirmacao__acoes">
+            <button type="button" class="botao botao--secundario" @click="modalReinicioAberto = false">
+              Cancelar
+            </button>
+            <button type="button" class="botao botao--perigo" @click="executarReinicio">
+              Sim, apagar tudo e recomeçar
+            </button>
+          </div>
+        </div>
+      </div>
+    </Transition>
 
     <Transition name="toast-desbloqueio">
       <div

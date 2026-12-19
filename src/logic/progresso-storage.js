@@ -2,6 +2,12 @@ export const PREFIXO_STORAGE = 'detetive-de-dados:'
 export const CHAVE_PROGRESSO = `${PREFIXO_STORAGE}progresso`
 export const SCHEMA_VERSION = 1
 
+const TEMAS_VALIDOS = new Set(['auto', 'claro', 'escuro'])
+
+function normalizarTema(valor) {
+  return TEMAS_VALIDOS.has(valor) ? valor : 'auto'
+}
+
 export function criarProgressoInicial(casoId = 'disquete-dourado', missaoInicial = 'm1') {
   return {
     schemaVersion: SCHEMA_VERSION,
@@ -11,6 +17,7 @@ export function criarProgressoInicial(casoId = 'disquete-dourado', missaoInicial
     solucoesMissoes: {},
     preferencias: {
       movimentoReduzido: null,
+      tema: 'auto',
     },
   }
 }
@@ -74,6 +81,7 @@ export function carregarProgresso(storage = obterStoragePadrao()) {
         ...lido,
         preferencias: {
           movimentoReduzido: lido.preferencias?.movimentoReduzido ?? null,
+          tema: normalizarTema(lido.preferencias?.tema),
         },
         missoesResolvidas: lido.missoesResolvidas && typeof lido.missoesResolvidas === 'object'
           ? lido.missoesResolvidas

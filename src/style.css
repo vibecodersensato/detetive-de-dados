@@ -20,7 +20,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-tema='claro']) {
     --cor-fundo: #1f1914;
     --cor-papel: #2b241d;
     --cor-papel-alt: #352c23;
@@ -36,6 +36,23 @@
     --cor-erro-fundo: #450a0a;
     --cor-erro-borda: #f87171;
   }
+}
+
+:root[data-tema='escuro'] {
+  --cor-fundo: #1f1914;
+  --cor-papel: #2b241d;
+  --cor-papel-alt: #352c23;
+  --cor-borda: #544638;
+  --cor-texto: #f5ecdc;
+  --cor-texto-suave: #d2c3ac;
+  --cor-destaque: #ea580c;
+  --cor-destaque-hover: #c2410c;
+  --cor-sucesso: #86efac;
+  --cor-sucesso-fundo: #14532d;
+  --cor-aviso-fundo: #451a03;
+  --cor-aviso-borda: #f59e0b;
+  --cor-erro-fundo: #450a0a;
+  --cor-erro-borda: #f87171;
 }
 
 *,
@@ -885,13 +902,21 @@ h1 {
 }
 
 @media (prefers-color-scheme: dark) {
-  .mural-cortica {
+  :root:not([data-tema='claro']) .mural-cortica {
     border-color: #4f3520;
     background-color: #3a291b;
     background-image:
       radial-gradient(rgba(0, 0, 0, 0.28) 1px, transparent 1px),
       radial-gradient(rgba(255, 210, 160, 0.08) 1px, transparent 1px);
   }
+}
+
+:root[data-tema='escuro'] .mural-cortica {
+  border-color: #4f3520;
+  background-color: #3a291b;
+  background-image:
+    radial-gradient(rgba(0, 0, 0, 0.28) 1px, transparent 1px),
+    radial-gradient(rgba(255, 210, 160, 0.08) 1px, transparent 1px);
 }
 
 .mural-fios-svg {
@@ -1473,26 +1498,152 @@ h1 {
 }
 
 @media (prefers-color-scheme: dark) {
-  .aviso--sucesso {
+  :root:not([data-tema='claro']) .aviso--sucesso {
     color: #ecfdf5;
     border-color: #22c55e;
   }
 
-  .aviso--alerta {
+  :root:not([data-tema='claro']) .aviso--alerta {
     color: #fef3c7;
   }
 
-  .aviso--erro {
+  :root:not([data-tema='claro']) .aviso--erro {
     color: #fee2e2;
   }
 
-  .estrela-item--cheia {
+  :root:not([data-tema='claro']) .estrela-item--cheia {
     color: #fbbf24;
   }
 
-  .tabela-resultado tbody tr:nth-child(even) {
+  :root:not([data-tema='claro']) .tabela-resultado tbody tr:nth-child(even) {
     background: rgba(255, 255, 255, 0.045);
   }
+}
+
+:root[data-tema='escuro'] .aviso--sucesso {
+  color: #ecfdf5;
+  border-color: #22c55e;
+}
+
+:root[data-tema='escuro'] .aviso--alerta {
+  color: #fef3c7;
+}
+
+:root[data-tema='escuro'] .aviso--erro {
+  color: #fee2e2;
+}
+
+:root[data-tema='escuro'] .estrela-item--cheia {
+  color: #fbbf24;
+}
+
+:root[data-tema='escuro'] .tabela-resultado tbody tr:nth-child(even) {
+  background: rgba(255, 255, 255, 0.045);
+}
+
+.seletor-tema {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.18rem;
+  border-radius: 10px;
+  border: 1px solid var(--cor-borda);
+  background: var(--cor-papel-alt);
+  gap: 0.15rem;
+}
+
+.seletor-tema__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  height: 32px;
+  padding: 0 0.5rem;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--cor-texto-suave);
+  font-family: 'Spline Sans Mono', monospace;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.seletor-tema__btn svg {
+  width: 17px;
+  height: 17px;
+}
+
+.seletor-tema__btn:hover {
+  color: var(--cor-texto);
+}
+
+.seletor-tema__btn--ativo {
+  background: var(--cor-papel);
+  color: var(--cor-destaque);
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+}
+
+.botao-icone-topo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+}
+
+.botao-icone-topo svg {
+  width: 19px;
+  height: 19px;
+}
+
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  background: rgba(0, 0, 0, 0.48);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+
+.modal-confirmacao {
+  width: min(440px, 100%);
+  padding: 1.3rem 1.4rem;
+  border-radius: 14px;
+  border: 2px solid var(--cor-borda);
+  background: var(--cor-papel);
+  color: var(--cor-texto);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.34);
+}
+
+.modal-confirmacao h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.5rem;
+}
+
+.modal-confirmacao p {
+  margin: 0 0 1.15rem;
+  color: var(--cor-texto-suave);
+}
+
+.modal-confirmacao__acoes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.55rem;
+}
+
+.botao--perigo {
+  background: #b91c1c;
+  border-color: #991b1b;
+  color: #ffffff;
+}
+
+.botao--perigo:hover:not(:disabled) {
+  background: #991b1b;
 }
 
 .selo-nova-pista {
