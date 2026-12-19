@@ -77,6 +77,13 @@ const visualizacaoAtual = computed(() => {
   return gerarVisualizacaoSql(sqlAtual.value, resultadoAtual.value, casoDisqueteDourado)
 })
 
+const totalMissoes = computed(() => todasMissoes.value.length)
+const missoesConcluidasCount = computed(() => statusMissoes.value.filter((s) => s.status === 'concluida').length)
+const percentualMissoes = computed(() => {
+  if (totalMissoes.value <= 0) return 0
+  return Math.min(100, Math.round((missoesConcluidasCount.value / totalMissoes.value) * 100))
+})
+
 const missaoAtiva = computed(
   () => todasMissoes.value.find((m) => m.id === missaoSelecionadaId.value) || todasMissoes.value[0],
 )
@@ -227,6 +234,7 @@ function selecionarMissao(missaoId) {
     registrarTermosComoVistos()
   }
   missaoSelecionadaId.value = missaoId
+  abaAtiva.value = 'missoes'
   gavetaTabelasAberta.value = false
   gavetaMissoesAberta.value = false
   progresso.value = { ...progresso.value, missaoAtual: missaoId }
@@ -406,7 +414,13 @@ onUnmounted(() => {
         :class="{ 'aba--ativa': abaAtiva === 'missoes' }"
         @click="abaAtiva = 'missoes'"
       >
-        Missões do Caso
+        <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <circle cx="11" cy="13" r="2.5" />
+          <path d="m13 15 2 2" />
+        </svg>
+        <span>Missões do Caso</span>
+        <span class="aba__badge">{{ missoesConcluidasCount }}/{{ totalMissoes }}</span>
       </button>
       <button
         type="button"
@@ -414,7 +428,14 @@ onUnmounted(() => {
         :class="{ 'aba--ativa': abaAtiva === 'quadro' }"
         @click="abaAtiva = 'quadro'"
       >
-        Quadro de Pistas ({{ quadroInvestigacao.nos.length - 1 }})
+        <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="2" />
+          <circle cx="8.5" cy="9.5" r="1.5" />
+          <circle cx="15.5" cy="14.5" r="1.5" />
+          <path d="m9.8 10.6 4.4 2.8" stroke-dasharray="2 2" />
+        </svg>
+        <span>Quadro de Pistas</span>
+        <span class="aba__badge">{{ quadroInvestigacao.nos.length - 1 }}</span>
       </button>
       <button
         type="button"
@@ -423,7 +444,11 @@ onUnmounted(() => {
         :disabled="!statusBancada.liberada"
         @click="abaAtiva = 'bancada'"
       >
-        Bancada Livre
+        <svg class="aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 3h6M10 3v6l-4.5 7.5A2 2 0 0 0 7.2 19.5h9.6a2 2 0 0 0 1.7-3L14 9V3" />
+          <path d="M8.5 14h7" />
+        </svg>
+        <span>Bancada Livre</span>
         <span v-if="!statusBancada.liberada" class="selo selo--neutro">bloqueada</span>
       </button>
     </nav>
@@ -432,7 +457,11 @@ onUnmounted(() => {
       {{ statusBancada.motivo }}
     </p>
 
-    <QuadroPistas v-if="abaAtiva === 'quadro'" :quadro="quadroInvestigacao" />
+    <QuadroPistas
+      v-if="abaAtiva === 'quadro'"
+      :quadro="quadroInvestigacao"
+      :total-missoes="totalMissoes"
+    />
 
     <BancadaLivre v-else-if="abaAtiva === 'bancada' && statusBancada.liberada" :caso="casoDisqueteDourado" />
 
@@ -440,9 +469,17 @@ onUnmounted(() => {
       <section class="coluna-principal">
         <div class="ficha">
           <header class="missao-topo">
-            <span class="selo selo--capitulo">
-              Capítulo {{ missaoAtiva.capituloNumero }} · {{ missaoAtiva.capituloTitulo }}
-            </span>
+            <div class="missao-topo__meta">
+              <span class="selo selo--capitulo">
+                Capítulo {{ missaoAtiva.capituloNumero }} · {{ missaoAtiva.capituloTitulo }}
+              </span>
+              <div class="missao-progresso">
+                <span class="missao-progresso__label">{{ missoesConcluidasCount }} / {{ totalMissoes }} concluídas</span>
+                <div class="barra-progresso barra-progresso--compacta" role="progressbar" :aria-valuenow="percentualMissoes" aria-valuemin="0" aria-valuemax="100">
+                  <span class="barra-progresso__preenchimento" :style="{ width: `${percentualMissoes}%` }" />
+                </div>
+              </div>
+            </div>
             <h2>Missão {{ missaoAtiva.id.toUpperCase() }}</h2>
             <p class="enunciado">{{ missaoAtiva.enunciado }}</p>
           </header>
@@ -499,10 +536,14 @@ onUnmounted(() => {
               <button
                 v-if="(feedbackAtual?.correta || missaoConcluida) && indiceProximaMissao"
                 type="button"
-                class="botao botao--sucesso"
+                class="botao botao--proxima"
                 @click="avancarProximaMissao"
               >
-                Próxima missão →
+                <span>Próxima Missão</span>
+                <span class="botao--proxima__badge">{{ indiceProximaMissao.id.toUpperCase() }}</span>
+                <svg class="botao--proxima__seta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14M13 6l6 6-6 6" />
+                </svg>
               </button>
             </div>
 
@@ -528,19 +569,18 @@ onUnmounted(() => {
       </section>
     </main>
 
-    <template v-if="abaAtiva === 'missoes'">
-      <div
-        v-if="gavetaMissoesAberta || gavetaTabelasAberta"
-        class="gaveta-backdrop"
-        @click="gavetaMissoesAberta = false; gavetaTabelasAberta = false"
-      />
+    <div
+      v-if="gavetaMissoesAberta || gavetaTabelasAberta"
+      class="gaveta-backdrop"
+      @click="gavetaMissoesAberta = false; gavetaTabelasAberta = false"
+    />
 
-      <aside
-        class="gaveta-conjunto gaveta-conjunto--esquerda"
-        :class="{ 'gaveta-conjunto--aberta': gavetaMissoesAberta }"
-        :aria-hidden="false"
-        aria-label="Capítulos e missões"
-      >
+    <aside
+      class="gaveta-conjunto gaveta-conjunto--esquerda"
+      :class="{ 'gaveta-conjunto--aberta': gavetaMissoesAberta }"
+      :aria-hidden="false"
+      aria-label="Capítulos e missões"
+    >
         <div class="gaveta-painel gaveta-painel--esquerda" :inert="!gavetaMissoesAberta ? '' : undefined">
           <div class="gaveta-tabelas__topo">
             <h2>Missões</h2>
@@ -590,7 +630,9 @@ onUnmounted(() => {
           @click="gavetaMissoesAberta = !gavetaMissoesAberta; if (gavetaMissoesAberta) gavetaTabelasAberta = false"
         >
           <svg class="gaveta-aba__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01" />
+            <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+            <circle cx="11" cy="13" r="2.8" />
+            <path d="m13.2 15.2 2.3 2.3" />
           </svg>
           <span class="gaveta-aba__texto">Missões</span>
         </button>
@@ -630,6 +672,5 @@ onUnmounted(() => {
           <PainelTabelas :tabelas="tabelasParaPainel" />
         </div>
       </aside>
-    </template>
   </div>
 </template>
