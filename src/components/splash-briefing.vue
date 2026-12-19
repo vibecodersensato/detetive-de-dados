@@ -390,24 +390,41 @@ function fechar() {
 /* Tablets em retrato e celulares */
 @media (max-width: 819px) {
   .splash-backdrop {
-    align-items: flex-start;
+    align-items: center;
+    padding: 0.5rem;
   }
 
   .splash-dossie {
-    width: min(640px, 100%);
-    max-height: calc(100dvh - 1.3rem);
+    width: min(600px, 100%);
+    max-height: calc(100dvh - 1rem);
     border-radius: 14px;
   }
 
   .splash-fechar {
-    background: rgba(24, 16, 10, 0.72);
-    border-color: rgba(255, 248, 242, 0.65);
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 32px;
+    height: 32px;
+    background: rgba(24, 16, 10, 0.74);
+    border-color: rgba(255, 248, 242, 0.68);
     color: #fff8f2;
+  }
+
+  .splash-fechar svg {
+    width: 16px;
+    height: 16px;
+  }
+
+  .splash-carimbo {
+    top: 0.5rem;
+    left: 0.5rem;
+    padding: 0.16rem 0.48rem;
+    font-size: 0.65rem;
   }
 
   .splash-topo {
     grid-template-columns: 1fr;
-    gap: 0.85rem;
+    gap: 0.65rem;
     padding: 0;
   }
 
@@ -419,45 +436,112 @@ function fechar() {
   }
 
   .splash-intro {
-    padding: 0 1rem;
+    padding: 0 0.9rem;
+    gap: 0.32rem;
+  }
+
+  .splash-eyebrow {
+    font-size: 0.7rem;
+  }
+
+  .splash-titulo {
+    font-size: clamp(1.18rem, 4.8vw, 1.48rem);
+    line-height: 1.15;
+  }
+
+  .splash-historia {
+    margin-top: 0.12rem;
+    padding: 0.56rem 0.74rem;
+    font-size: 0.88rem;
+    line-height: 1.42;
   }
 
   .splash-corpo {
-    padding: 0.75rem 1rem 1rem;
-    gap: 0.75rem;
+    padding: 0.55rem 0.9rem 0;
+    gap: 0.55rem;
   }
 
   .splash-passos {
     grid-template-columns: 1fr;
-    gap: 0.55rem;
+    gap: 0.42rem;
+  }
+
+  .splash-passo {
+    padding: 0.5rem 0.65rem;
+    gap: 0.5rem;
+    border-radius: 10px;
+  }
+
+  .splash-passo__num {
+    flex: 0 0 22px;
+    width: 22px;
+    height: 22px;
+    font-size: 0.78rem;
+    margin-top: 0.05rem;
+  }
+
+  .splash-passo h3 {
+    margin: 0 0 0.1rem;
+    font-size: 0.86rem;
+  }
+
+  .splash-passo p {
+    font-size: 0.79rem;
+    line-height: 1.32;
+  }
+
+  .splash-passo code {
+    font-size: 0.74rem;
+    padding: 0.02rem 0.22rem;
   }
 
   .splash-rodape {
+    position: sticky;
+    bottom: 0;
+    margin: 0.1rem -0.9rem 0;
+    padding: 0.6rem 0.9rem 0.78rem;
+    background: var(--cor-papel);
+    border-top: 1.5px dashed var(--cor-borda);
     flex-direction: column;
     align-items: stretch;
-    gap: 0.65rem;
+    gap: 0.45rem;
   }
 
   .splash-nota {
     text-align: center;
+    font-size: 0.76rem;
+    line-height: 1.28;
     flex: none;
   }
 
   .splash-cta {
     width: 100%;
+    padding: 0.6rem 1rem;
+    font-size: 0.94rem;
   }
 }
 
-/* Celulares bem estreitos */
+/* Celulares bem estreitos ou curtos */
 @media (max-width: 400px) {
-  .splash-fechar {
-    width: 32px;
-    height: 32px;
+  .splash-backdrop {
+    padding: 0.38rem;
   }
 
-  .splash-fechar svg {
-    width: 16px;
-    height: 16px;
+  .splash-dossie {
+    max-height: calc(100dvh - 0.76rem);
+  }
+
+  .splash-intro {
+    padding: 0 0.72rem;
+  }
+
+  .splash-corpo {
+    padding: 0.48rem 0.72rem 0;
+  }
+
+  .splash-rodape {
+    margin: 0.1rem -0.72rem 0;
+    padding: 0.52rem 0.72rem 0.68rem;
   }
 }
 
